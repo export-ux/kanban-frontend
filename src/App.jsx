@@ -156,7 +156,7 @@ function Column({ status, tasks, onDrop, onDragOver, onDragStart, onDragEnd, onO
 export default function App() {
   const [tasks, setTasks] = useState([]); const [draggedTaskId, setDraggedTaskId] = useState(null); const [dragOverStatus, setDragOverStatus] = useState(null); const [filterDate, setFilterDate] = useState(null);
   const [dragOverItemId, setDragOverItemId] = useState(null);
-  const [newTaskTitle, setNewTaskTitle] = useState(''); const [newTaskDate, setNewTaskDate] = useState(''); const [newTaskPriority, setNewTaskPriority] = useState('Medium'); const [selectedTask, setSelectedTask] = useState(null);
+  const [newTaskTitle, setNewTaskTitle] = useState(''); const [newTaskDate, setNewTaskDate] = useState(''); const [newTaskPriority, setNewTaskPriority] = useState('Medium'); const [selectedTaskId, setSelectedTaskId] = useState(null); const selectedTask = selectedTaskId ? tasks.find(t => t.id === selectedTaskId) || null : null;
   const weekDays = getWeekDays();
 
   const fetchTasks = () => { fetch(`${BASE_URL}/tasks`, { headers: fetchHeaders }).then(res => res.json()).then(data => { if (Array.isArray(data)) setTasks(data); }).catch(err => console.error(err)); };
@@ -242,9 +242,9 @@ export default function App() {
             <div style={{display: 'flex', gap: '0.25rem'}}>{Object.entries(priorityConfig).map(([key, val]) => (<button type="button" key={key} onClick={() => setNewTaskPriority(key)} style={{...styles.priorityBtn, borderColor: newTaskPriority === key ? val.color : 'transparent', color: val.color}}>{val.label}</button>))}</div>
             <button type="submit" style={styles.button}>+ Agregar</button>
           </form>
-          <div style={styles.board}>{columns.map(status => (<Column key={status} status={status} tasks={filteredTasks.filter(t => t.status === status)} onDrop={handleDrop} onDragOver={handleDragOver} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onOpenModal={(task) => setSelectedTask(task)} draggedTaskId={draggedTaskId} isDragOver={dragOverStatus === status} dragOverItemId={dragOverItemId} onDragOverItem={(id) => setDragOverItemId(id)} />))}</div>
+          <div style={styles.board}>{columns.map(status => (<Column key={status} status={status} tasks={filteredTasks.filter(t => t.status === status)} onDrop={handleDrop} onDragOver={handleDragOver} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onOpenModal={(task) => setSelectedTaskId(task.id)} draggedTaskId={draggedTaskId} isDragOver={dragOverStatus === status} dragOverItemId={dragOverItemId} onDragOverItem={(id) => setDragOverItemId(id)} />))}</div>
         </div>
-        {selectedTask && <TaskModal task={selectedTask} onClose={() => setSelectedTask(null)} onUpdate={handleUpdateTask} onDelete={handleDeleteTask} onAddComment={handleAddComment} />}
+        {selectedTask && <TaskModal task={selectedTask} onClose={() => setSelectedTaskId(null)} onUpdate={handleUpdateTask} onDelete={handleDeleteTask} onAddComment={handleAddComment} />}
       </div>
     </>
   );
