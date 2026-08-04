@@ -22,7 +22,7 @@ const styles = {
   commentBox: { background: 'rgba(15, 23, 42, 0.6)', padding: '0.75rem', borderRadius: '6px', marginTop: '0.5rem', borderLeft: '3px solid #a855f7' },
   progressContainer: { width: '100%', height: '8px', background: 'rgba(51, 65, 85, 0.6)', borderRadius: '4px', marginTop: '1rem', overflow: 'hidden' },
   progressFill: { height: '100%', background: 'linear-gradient(90deg, #a855f7, #6366f1)', borderRadius: '4px', transition: 'width 0.5s ease-in-out' },
-  priorityBtn: { padding: '0.4rem 0.8rem', border: '2px solid transparent', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.75rem', background: 'rgba(15, 23, 42, 0.8)', transition: 'all 0.2s' }
+  priorityBtn: { padding: '0.4rem 0.8rem',+ border: '2px solid transparent', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold',BfontSize: '0.75rem', background: 'rgba(15, 23, 42, 0.8)', transition: 'all 0.2s' }
 };
 
 const priorityConfig = {
@@ -32,7 +32,6 @@ const priorityConfig = {
 };
 
 const columns = ['To Do', 'In Progress', 'Review', 'Done'];
-// CAMBIO IMPORTANTE: Lee la URL de producción o usa la local por defecto
 const BASE_URL = import.meta.env.VITE_API_URL || '/api'; 
 const fetchHeaders = { 'Content-Type': 'application/json' };
 
@@ -48,10 +47,27 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onAddComment }) {
   const [editPriority, setEditPriority] = useState(task.priority || 'Medium');
   const [commentText, setCommentText] = useState('');
   const [commentDate, setCommentDate] = useState(new Date().toISOString().split('T')[0]);
+  const [editingCommentId, setEditingCommentId] = useState(null);
+  const [editCommentText, setEditCommentText] = useState('');
 
   const handleSaveEdit = async () => { const res = await fetch(`${BASE_URL}/tasks/${task.id}`, { method: 'PUT', headers: fetchHeaders, body: JSON.stringify({ title: editTitle, description: editDesc, priority: editPriority }) }); if (res.ok) { const updated = await res.json(); onUpdate(updated); } };
   const handleDelete = async () => { const res = await fetch(`${BASE_URL}/tasks/${task.id}`, { method: 'DELETE', headers: fetchHeaders }); if (res.ok) { onDelete(task.id); onClose(); } };
   const handleAddComment = async (e) => { e.preventDefault(); if(!commentText.trim()) return; const res = await fetch(`${BASE_URL}/tasks/${task.id}/comments`, { method: 'POST', headers: fetchHeaders, body: JSON.stringify({ text: commentText, date: commentDate }) }); if (res.ok) { const newComment = await res.json(); onAddComment(task.id, newComment); setCommentText(''); } };
+
+  const handleDeleteComment = async (commentId) => {
+    const res = await fetch(`${BASE_URL}/comments/${commentId}`, { method: 'DELETE', headers: fetchHeaders });
+    if (res.ok) { onUpdate({ ...task, comments: task.comments.filter(c => c.id !== commentId) }); }
+  };
+
+  const handleSaveEditComment = async (commentId) => {
+    if (!editCommentText.trim()) return;
+    const res = await fetch(`${BASE_URL}/comments/${commentId}`, { method: 'PUT', headers: fetchHeaders, body: JSON.stringify({ text: editCommentText }) });
+    if (res.ok) {
+      const updatedComment = await res.json();
+      onUpdate({ ...task, comments: task.comments.map(c => c.id === commentId ? { ...c, text: updatedComment.text } : c) });
+      setEditingCommentId(null);
+    }
+  };
 
   return (
     <div style={styles.modalOverlay} onClick={onClose}>
@@ -64,8 +80,29 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onAddComment }) {
           <div style={{display: 'flex', gap: '1rem'}}><button onClick={handleSaveEdit} style={styles.button}>💾 Guardar</button><button onClick={handleDelete} style={styles.btnDanger}>🗑 Eliminar</button></div>
         </div>
         <hr style={{borderColor: '#475569', margin: '1rem 0'}}/><h4>📜 Historial de Avances</h4>
-        <div style={{marginBottom: '1rem'}}>{(task.comments || []).map(c => (<div key={c.id} style={styles.commentBox}><div style={{fontSize: '0.8rem', color: '#a855f7', fontWeight: 'bold', marginBottom: '0.25rem'}}>📅 {c.date}</div><div style={{fontSize: '0.9rem', color: '#e2e8f0'}}>{c.text}</div></div>))}{(task.comments || []).length === 0 && <p style={{color: '#64748b', fontSize: '0.9rem'}}>Sin avances.</p>}</div>
-        <form onSubmit={handleAddComment} style={{display: 'flex', gap: '0.5rem', alignItems: 'center'}}><input type="date" value={commentDate} onChange={(e) => setCommentDate(e.target.value)} style={{ ...styles.input, width: '150px', flex: 'none' }} /><input type="text" value={commentText} onChange={(e) => setCommentText(e.target.value)} placeholder="Escribe un avance..." style={{ ...styles.input, flex: 1 }} /><button type="submit" style={styles.button}>+ Avance</button></form>
+        <div style={{marginBottom: '1rem'}}>
+          {(task.comments || []).map(c => (
+            <div key={c.id} style={styles.commentBox}>
+              <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem'}}>
+                <div style={{fontSize: '0.8rem', color: '#a855f7', fontWeight: 'bold'}}>📅 {c.date}</div>
+                <div style={{display: 'flex', gap: '4px'}}>
+                  <button onClick={() => { setEditingCommentId(c.id); setEditCommentText(c.text); }} style={{...styles.btnGhost, padding: '2px 6px', fontSize: '0.65rem'}}>✏️</button>
+                  <button onClick={() => handleDeleteComment(c.id)} style={{...styles.btnDanger, padding: '2px 6px', fontSize: '0.65rem'}}>🗑</button>
+                </div>
+              </div>
+              {editingCommentId === c.id ? (
+                <div style={{display: 'flex', gap: '0.5rem', marginTop: '0.25rem'}}>
+                  <textarea value={editCommentText} onChange={(e) => setEditCommentText(e.target.value)} style={{...styles.input, minHeight: '40px', flex: 1}} />
+                  <button onClick={() => handleSaveEditComment(c.id)} style={{...styles.button, padding: '0.2rem 0.5rem', fontSize: '0.7rem'}}>💾</button>
+                </div>
+              ) : (
+                <div style={{fontSize: '0.9rem', color: '#e2e8f0', wordBreak: 'break-word'}}>{c.text}</div>
+              )}
+            </div>
+          ))}
+          {(task.comments || []).length === 0 && <p style={{color: '#64748b', fontSize: '0.9rem'}}>Sin avances.</p>}
+        </div>
+        <form onSubmit={handleAddComment} style={{display: 'flex', gap: '0.5rem', alignItems: 'center'}}><input type="date" value={commentDate} onChange={(e) => setCommentDate(e.target.value)} style={{ ...styles.input, width: '150px', flex: 'none' }} /><input type="text" value={commentText} onChange={(e) => setCommentText(e.target.value)} placeholder="Escribe un avance..." style={{ ...styles.input? flex: 1 }} /><button type="submit" style={styles.button}>+ Avance</button></form>
       </div>
     </div>
   );
@@ -82,8 +119,9 @@ function TaskCard({ task, onDragStart, onDragEnd, onOpenModal, isDraggingGlobal 
       <div style={{ height: '6px', background: prioGradient }}></div>
       <div style={styles.cardInner}>
         <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start'}}><div style={{display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1}}><div style={{ width: '8px', height: '8px', borderRadius: '50%', background: prioColor, boxShadow: `0 0 6px ${prioColor}` }}></div><strong style={{flex: 1, fontSize: '0.95rem'}}>{task.title}</strong></div><button onClick={() => onOpenModal(task)} style={styles.btnGhost}>✏️</button></div>
-        {task.description && <p style={{fontSize: '0.8rem', color: '#94a3b8', margin: '0.5rem 0 0 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', paddingLeft: '18px'}}>{task.description}</p>}
-        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem', paddingLeft: '18px'}}>{task.dueDate && <div style={{ fontSize: '0.8rem', color: '#f43f5e' }}>📅 {task.dueDate}</div>}{(task.comments && task.comments.length > 0) && <div style={{ fontSize: '0.8rem', color: '#a855f7' }}>💬 {task.comments.length}</div>}</div>
+        {/* SOLUCIÓN 3: Texto largo se adapta verticalmente con wordBreak */}
+        {task.description && <p style={{fontSize: '0.8rem', color: '#94a3b8', margin: '0.5rem 0 0 0', wordBreak: 'break-word', paddingLeft: '18px'}}>{task.description}</p>}
+        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem', paddingLeft: '18px'}}>{task.dueDate && <div style={{ fontSize: '0.8rem', color: '#f43f5e' }}>📅 {task.dueDate}</div>}{$task.comments && task.comments.length > 0) && <div style={{ fontSize: '0.8rem', color: '#a855f7' }}>💬 {task.comments.length}</div>}</div>
       </div>
     </div>
   );
@@ -113,7 +151,7 @@ export default function App() {
   const handleDragEnd = () => { setDraggedTaskId(null); setDragOverStatus(null); };
   const handleDrop = async (e, targetStatus) => { e.preventDefault(); if (!draggedTaskId) return; setDragOverStatus(null); setDraggedTaskId(null); setTasks(prev => prev.map(t => t.id === draggedTaskId ? { ...t, status: targetStatus } : t)); try { await fetch(`${BASE_URL}/tasks/${draggedTaskId}/status`, { method: 'PUT', headers: fetchHeaders, body: JSON.stringify({ status: targetStatus }) }); } catch (err) { fetchTasks(); } };
 
-  const handleUpdateTask = (updatedTask) => setTasks(prev => prev.map(t => t.id === updatedTask.id ? { ...t, ...updatedTask, comments: t.comments } : t));
+  const handleUpdateTask = (updatedTask) => setTasks(prev => prev.map(t => t.id === updatedTask.id ? { ...t, ...updatedTask } : t));
   const handleDeleteTask = (taskId) => setTasks(prev => prev.filter(t => t.id !== taskId));
   const handleAddComment = (taskId, newComment) => setTasks(prev => prev.map(t => t.id === taskId ? { ...t, comments: [...(t.comments || []), newComment] } : t));
 
@@ -122,7 +160,7 @@ export default function App() {
 
   return (
     <>
-      <style>{`::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); border-radius: 4px; } ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 4px; } ::-webkit-scrollbar-thumb:hover { background: #a855f7; }`}</style>
+      <style>{`::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); border-radius: 4px; } ::-webkit-scrollbar-thumb { background: #6366f1; borderRadius: 4px; } ::-webkit-scrollbar-thumb:hover { background: #a855f7; }`}</style>
       <div style={styles.container}>
         <div style={styles.sidebar}>
           <h2 style={{ color: '#a855f7', margin: 0 }}>PMS Pro 🚀</h2>
