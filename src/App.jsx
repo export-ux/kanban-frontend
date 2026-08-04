@@ -65,7 +65,7 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onAddComment }) {
     const res = await fetch(`${BASE_URL}/comments/${commentId}`, { method: 'PUT', headers: fetchHeaders, body: JSON.stringify({ text: editCommentText }) });
     if (res.ok) {
       const updatedComment = await res.json();
-      onUpdate({ ...task, comments: task.comments.map(c => c.id === commentId ? { ...c, text: updatedComment.text } : c) });
+      onUpdate({ ...task, comments: task.comments.map(c => c.id === commentId ?F ? { ...c, text: updatedComment.text } : c) });
       setEditingCommentId(null);
     }
   };
@@ -130,14 +130,11 @@ function TaskCard({ task, onDragStart, onDragEnd, onOpenModal, isDraggingGlobal,
   );
 }
 
-function Column({ status, tasks, onDrop, onDragOver, onDragStart, onDragEnd, onOpenModal, draggedTaskId, isDragOver, dragOverItemId, onDragOverItem, onDragOverHeader, isDragOverHeader }) {
+function Column({ status, tasks, onDrop, onDragOver, onDragStart, onDragEnd, onOpenModal, draggedTaskId, isDragOver, dragOverItemId, onDragOverItem }) {
   const columnStyle = isDragOver ? { ...styles.columnBase, ...styles.columnHighlight } : styles.columnBase;
   return (
     <div style={columnStyle} onDragOver={(e) => onDragOver(e, status)} onDrop={(e) => onDrop(e, status)}>
-      <div onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); onDragOverHeader(true); }} onDragLeave={() => onDragOverHeader(false)} style={{padding: '0.1rem 0'}}>
-        {isDragOverHeader && !dragOverItemId && <div style={styles.dropIndicator}></div>}
-        <h3 style={{borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem', margin: 0}}>{status} ({tasks.length})</h3>
-      </div>
+      <h3 style={{borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem', margin: 0}}>{status} ({tasks.length})</h3>
       <div style={styles.columnBody}>{tasks.map(task => (
         <TaskCard key={task.id} task={task} onDragStart={onDragStart} onDragEnd={onDragEnd} onOpenModal={onOpenModal} isDraggingGlobal={draggedTaskId === task.id} onDragOverItem={onDragOverItem} isDragOverItem={dragOverItemId === task.id} />
       ))}</div>
@@ -147,7 +144,7 @@ function Column({ status, tasks, onDrop, onDragOver, onDragStart, onDragEnd, onO
 
 export default function App() {
   const [tasks, setTasks] = useState([]); const [draggedTaskId, setDraggedTaskId] = useState(null); const [dragOverStatus, setDragOverStatus] = useState(null); const [filterDate, setFilterDate] = useState(null);
-  const [dragOverItemId, setDragOverItemId] = useState(null); const [dragOverHeader, setDragOverHeader] = useState(false);
+  const [dragOverItemId, setDragOverItemId] = useState(null);
   const [newTaskTitle, setNewTaskTitle] = useState(''); const [newTaskDate, setNewTaskDate] = useState(''); const [newTaskPriority, setNewTaskPriority] = useState('Medium'); const [selectedTask, setSelectedTask] = useState(null);
   const weekDays = getWeekDays();
 
@@ -155,10 +152,10 @@ export default function App() {
   useEffect(() => { fetchTasks(); }, []);
 
   const handleCreateTask = async (e) => { e.preventDefault(); if (!newTaskTitle.trim()) return; const res = await fetch(`${BASE_URL}/tasks`, { method: 'POST', headers: fetchHeaders, body: JSON.stringify({ title: newTaskTitle, dueDate: newTaskDate, priority: newTaskPriority }) }); if (res.ok) { const newTask = await res.json(); setTasks(prev => [...prev, newTask]); setNewTaskTitle(''); setNewTaskDate(''); setNewTaskPriority('Medium'); } };
-  const handleDragStart = (e, taskId) => { setDraggedTaskId(taskId); setDragOverItemId(null); setDragOverHeader(false); };
+  const handleDragStart = (e, taskId) => { setDraggedTaskId(taskId); setDragOverItemId(null); };
   const handleDragOver = (e, status) => { e.preventDefault(); if (dragOverStatus !== status) setDragOverStatus(status); };
   
-  const handleDragEnd = () => { setDraggedTaskId(null); setDragOverStatus(null); setDragOverItemId(null); setDragOverHeader(false); };
+  const handleDragEnd = () => { setDraggedTaskId(null); setDragOverStatus(null); setDragOverItemId(null); };
 
   const handleDrop = async (e, targetStatus) => {
     e.preventDefault();
@@ -172,12 +169,12 @@ export default function App() {
     const columnTasks = updatedTasks.filter(t => t.status === targetStatus);
     const otherTasks = updatedTasks.filter(t => t.status !== targetStatus);
 
-    let insertIndex = columnTasks.length; // Default to end
+    // LÓGICA DE INSERCIÓN CORREGIDA:
+    // Si sueltas sobre una tarjeta, se inserta ANTES (arriba). Si es espacio vacío, va al FINAL.
+    let insertIndex = columnTasks.length; 
     if (dragOverItemId) {
       const hoverIndex = columnTasks.findIndex(t => t.id === dragOverItemId);
-      if (hoverIndex !== -1) insertIndex = hoverIndex + 1; // Insert after hovered item
-    } else if (dragOverHeader) {
-      insertIndex = 0; // Insert at beginning if dropped on header
+      if (hoverIndex !== -1) insertIndex = hoverIndex; 
     }
 
     const newDraggedTask = { ...draggedTask, status: targetStatus };
@@ -186,8 +183,8 @@ export default function App() {
     const reorderPayload = columnTasks.map((t, index) => ({ id: t.id, status: targetStatus, order: index }));
     const finalTasks = [...otherTasks, ...columnTasks.map((t, i) => ({ ...t, order: i }))];
     
-    setTasks(finalTasks); // Optimistic update
-    handleDragEnd(); // Reset drag states
+    setTasks(finalTasks); 
+    handleDragEnd(); 
 
     try {
       await fetch(`${BASE_URL}/tasks/reorder`, { method: 'PUT', headers: fetchHeaders, body: JSON.stringify({ tasks: reorderPayload }) });
@@ -203,7 +200,7 @@ export default function App() {
 
   return (
     <>
-      <style>{`::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); border-radius: 4px; } ::-webkit-scrollbar-thumb { background: #6366f1; borderRadius: 4px; } ::-webkit-scrollbar-thumb:hover { background: #a855f7; }`}</style>
+      <style>{`::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); border-radius: 4px; } ::-webkit-scrollbar-thumb { background: #6366f1; borderRadius: 4px; } ::-webkit-scrollbar-thumb:hover { background: '#a855f7'; }`}</style>
       <div style={styles.container}>
         <div style={styles.sidebar}>
           <h2 style={{ color: '#a855f7', margin: 0 }}>PMS Pro 🚀</h2>
@@ -226,7 +223,7 @@ export default function App() {
             <div style={{display: 'flex', gap: '0.25rem'}}>{Object.entries(priorityConfig).map(([key, val]) => (<button type="button" key={key} onClick={() => setNewTaskPriority(key)} style={{...styles.priorityBtn, borderColor: newTaskPriority === key ? val.color : 'transparent', color: val.color}}>{val.label}</button>))}</div>
             <button type="submit" style={styles.button}>+ Agregar</button>
           </form>
-          <div style={styles.board}>{columns.map(status => (<Column key={status} status={status} tasks={filteredTasks.filter(t => t.status === status)} onDrop={handleDrop} onDragOver={handleDragOver} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onOpenModal={(task) => setSelectedTask(task)} draggedTaskId={draggedTaskId} isDragOver={dragOverStatus === status} dragOverItemId={dragOverItemId} onDragOverItem={(id) => setDragOverItemId(id)} onDragOverHeader={(isOver) => setDragOverHeader(isOver)} isDragOverHeader={dragOverHeader} />))}</div>
+          <div style={styles.board}>{columns.map(status => (<Column key={status} status={status} tasks={filteredTasks.filter(t => t.status === status)} onDrop={handleDrop} onDragOver={handleDragOver} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onOpenModal={(task) => setSelectedTask(task)} draggedTaskId={draggedTaskId} isDragOver={dragOverStatus === status} dragOverItemId={dragOverItemId} onDragOverItem={(id) => setDragOverItemId(id)} />))}</div>
         </div>
         {selectedTask && <TaskModal task={selectedTask} onClose={() => setSelectedTask(null)} onUpdate={handleUpdateTask} onDelete={handleDeleteTask} onAddComment={handleAddComment} />}
       </div>
