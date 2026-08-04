@@ -9,10 +9,11 @@ const styles = {
   columnBase: { flex: '0 0 320px', background: 'rgba(30, 41, 59, 0.25)', border: '2px solid transparent', borderRadius: '12px', padding: '1rem', display: 'flex', flexDirection: 'column', transition: 'all 0.3s ease', ...glassEffect },
   columnHighlight: { borderColor: '#a855f7', background: 'rgba(168, 85, 247, 0.15)', boxShadow: '0 0 20px rgba(168, 85, 247, 0.2)' },
   columnBody: { flex: 1, overflowY: 'auto', overflowX: 'hidden', minHeight: 0, marginTop: '0.5rem', paddingRight: '4px' },
-  cardOuter: { background: 'rgba(51, 65, 85, 0.6)', borderRadius: '8px', cursor: 'grab', overflow: 'hidden', position: 'relative', transition: 'all 0.2s ease', marginBottom: '0.75rem', ...glassEffect },
+  cardOuter: { background: 'rgba(51, 65, 85, 0.6)', borderRadius: '8px', cursor: 'grab', overflow: 'hidden', position: 'relative', transition: 'all 0.2s ease', marginBottom: '0.5rem', ...glassEffect },
   cardHover: { transform: 'translateY(-4px)', boxShadow: '0 8px 15px rgba(0, 0, 0, 0.5)', borderColor: '#a855f7' },
   cardDragging: { opacity: '0.5', transform: 'rotate(3deg)', boxShadow: '0 10px 20px rgba(168, 85, 247, 0.3)', borderColor: '#a855f7' },
   cardInner: { padding: '0.75rem 1rem 1rem 1rem' },
+  dropIndicator: { height: '3px', background: '#a855f7', borderRadius: '2px', marginBottom: '0.5rem', boxShadow: '0 0 8px rgba(168, 85, 247, 0.6)' },
   input: { padding: '0.5rem', borderRadius: '6px', border: '1px solid #475569', background: 'rgba(15, 23, 42, 0.8)', color: 'white', width: '100%', boxSizing: 'border-box' },
   button: { padding: '0.5rem 1rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' },
   btnDanger: { padding: '0.3rem 0.6rem', background: '#ef4444', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem' },
@@ -108,36 +109,45 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onAddComment }) {
   );
 }
 
-function TaskCard({ task, onDragStart, onDragEnd, onOpenModal, isDraggingGlobal }) {
+function TaskCard({ task, onDragStart, onDragEnd, onOpenModal, isDraggingGlobal, onDragOverItem, isDragOverItem }) {
   const [isHovering, setIsHovering] = useState(false);
   let currentOuterStyle = styles.cardOuter;
   if (isDraggingGlobal) currentOuterStyle = { ...currentOuterStyle, ...styles.cardDragging }; else if (isHovering) currentOuterStyle = { ...currentOuterStyle, ...styles.cardHover };
   const prioGradient = priorityConfig[task.priority]?.gradient || priorityConfig.Medium.gradient;
   const prioColor = priorityConfig[task.priority]?.color || '#64748b';
   return (
-    <div style={currentOuterStyle} draggable onDragStart={(e) => onDragStart(e, task.id)} onDragEnd={onDragEnd} onMouseEnter={() => setIsHovering(true)} onMouseLeave={() => setIsHovering(false)}>
-      <div style={{ height: '6px', background: prioGradient }}></div>
-      <div style={styles.cardInner}>
-        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start'}}><div style={{display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1}}><div style={{ width: '8px', height: '8px', borderRadius: '50%', background: prioColor, boxShadow: `0 0 6px ${prioColor}` }}></div><strong style={{flex: 1, fontSize: '0.95rem'}}>{task.title}</strong></div><button onClick={() => onOpenModal(task)} style={styles.btnGhost}>✏️</button></div>
-        {task.description && <p style={{fontSize: '0.8rem', color: '#94a3b8', margin: '0.5rem 0 0 0', wordBreak: 'break-word', paddingLeft: '18px'}}>{task.description}</p>}
-        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem', paddingLeft: '18px'}}>{task.dueDate && <div style={{ fontSize: '0.8rem', color: '#f43f5e' }}>📅 {task.dueDate}</div>}{(task.comments && task.comments.length > 0) && <div style={{ fontSize: '0.8rem', color: '#a855f7' }}>💬 {task.comments.length}</div>}</div>
+    <div onDragOver={(e) => { e.preventDefault(); onDragOverItem(task.id); }}>
+      {isDragOverItem && <div style={styles.dropIndicator}></div>}
+      <div style={currentOuterStyle} draggable onDragStart={(e) => onDragStart(e, task.id)} onDragEnd={onDragEnd} onMouseEnter={() => setIsHovering(true)} onMouseLeave={() => setIsHovering(false)}>
+        <div style={{ height: '6px', background: prioGradient }}></div>
+        <div style={styles.cardInner}>
+          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start'}}><div style={{display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1}}><div style={{ width: '8px', height: '8px', borderRadius: '50%', background: prioColor, boxShadow: `0 0 6px ${prioColor}` }}></div><strong style={{flex: 1, fontSize: '0.95rem'}}>{task.title}</strong></div><button onClick={() => onOpenModal(task)} style={styles.btnGhost}>✏️</button></div>
+          {task.description && <p style={{fontSize: '0.8rem', color: '#94a3b8', margin: '0.5rem 0 0 0', wordBreak: 'break-word', paddingLeft: '18px'}}>{task.description}</p>}
+          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem', paddingLeft: '18px'}}>{task.dueDate && <div style={{ fontSize: '0.8rem', color: '#f43f5e' }}>📅 {task.dueDate}</div>}{(task.comments && task.comments.length > 0) && <div style={{ fontSize: '0.8rem', color: '#a855f7' }}>💬 {task.comments.length}</div>}</div>
+        </div>
       </div>
     </div>
   );
 }
 
-function Column({ status, tasks, onDrop, onDragOver, onDragStart, onDragEnd, onOpenModal, draggedTaskId, isDragOver }) {
+function Column({ status, tasks, onDrop, onDragOver, onDragStart, onDragEnd, onOpenModal, draggedTaskId, isDragOver, dragOverItemId, onDragOverItem, onDragOverHeader, isDragOverHeader }) {
   const columnStyle = isDragOver ? { ...styles.columnBase, ...styles.columnHighlight } : styles.columnBase;
   return (
     <div style={columnStyle} onDragOver={(e) => onDragOver(e, status)} onDrop={(e) => onDrop(e, status)}>
-      <h3 style={{borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem', margin: 0}}>{status} ({tasks.length})</h3>
-      <div style={styles.columnBody}>{tasks.map(task => (<TaskCard key={task.id} task={task} onDragStart={onDragStart} onDragEnd={onDragEnd} onOpenModal={onOpenModal} isDraggingGlobal={draggedTaskId === task.id} />))}</div>
+      <div onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); onDragOverHeader(true); }} onDragLeave={() => onDragOverHeader(false)} style={{padding: '0.1rem 0'}}>
+        {isDragOverHeader && !dragOverItemId && <div style={styles.dropIndicator}></div>}
+        <h3 style={{borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem', margin: 0}}>{status} ({tasks.length})</h3>
+      </div>
+      <div style={styles.columnBody}>{tasks.map(task => (
+        <TaskCard key={task.id} task={task} onDragStart={onDragStart} onDragEnd={onDragEnd} onOpenModal={onOpenModal} isDraggingGlobal={draggedTaskId === task.id} onDragOverItem={onDragOverItem} isDragOverItem={dragOverItemId === task.id} />
+      ))}</div>
     </div>
   );
 }
 
 export default function App() {
   const [tasks, setTasks] = useState([]); const [draggedTaskId, setDraggedTaskId] = useState(null); const [dragOverStatus, setDragOverStatus] = useState(null); const [filterDate, setFilterDate] = useState(null);
+  const [dragOverItemId, setDragOverItemId] = useState(null); const [dragOverHeader, setDragOverHeader] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState(''); const [newTaskDate, setNewTaskDate] = useState(''); const [newTaskPriority, setNewTaskPriority] = useState('Medium'); const [selectedTask, setSelectedTask] = useState(null);
   const weekDays = getWeekDays();
 
@@ -145,10 +155,44 @@ export default function App() {
   useEffect(() => { fetchTasks(); }, []);
 
   const handleCreateTask = async (e) => { e.preventDefault(); if (!newTaskTitle.trim()) return; const res = await fetch(`${BASE_URL}/tasks`, { method: 'POST', headers: fetchHeaders, body: JSON.stringify({ title: newTaskTitle, dueDate: newTaskDate, priority: newTaskPriority }) }); if (res.ok) { const newTask = await res.json(); setTasks(prev => [...prev, newTask]); setNewTaskTitle(''); setNewTaskDate(''); setNewTaskPriority('Medium'); } };
-  const handleDragStart = (e, taskId) => setDraggedTaskId(taskId);
+  const handleDragStart = (e, taskId) => { setDraggedTaskId(taskId); setDragOverItemId(null); setDragOverHeader(false); };
   const handleDragOver = (e, status) => { e.preventDefault(); if (dragOverStatus !== status) setDragOverStatus(status); };
-  const handleDragEnd = () => { setDraggedTaskId(null); setDragOverStatus(null); };
-  const handleDrop = async (e, targetStatus) => { e.preventDefault(); if (!draggedTaskId) return; setDragOverStatus(null); setDraggedTaskId(null); setTasks(prev => prev.map(t => t.id === draggedTaskId ? { ...t, status: targetStatus } : t)); try { await fetch(`${BASE_URL}/tasks/${draggedTaskId}/status`, { method: 'PUT', headers: fetchHeaders, body: JSON.stringify({ status: targetStatus }) }); } catch (err) { fetchTasks(); } };
+  
+  const handleDragEnd = () => { setDraggedTaskId(null); setDragOverStatus(null); setDragOverItemId(null); setDragOverHeader(false); };
+
+  const handleDrop = async (e, targetStatus) => {
+    e.preventDefault();
+    if (!draggedTaskId) return;
+
+    let updatedTasks = [...tasks];
+    const draggedTask = updatedTasks.find(t => t.id === draggedTaskId);
+    if (!draggedTask) return;
+
+    updatedTasks = updatedTasks.filter(t => t.id !== draggedTaskId);
+    const columnTasks = updatedTasks.filter(t => t.status === targetStatus);
+    const otherTasks = updatedTasks.filter(t => t.status !== targetStatus);
+
+    let insertIndex = columnTasks.length; // Default to end
+    if (dragOverItemId) {
+      const hoverIndex = columnTasks.findIndex(t => t.id === dragOverItemId);
+      if (hoverIndex !== -1) insertIndex = hoverIndex + 1; // Insert after hovered item
+    } else if (dragOverHeader) {
+      insertIndex = 0; // Insert at beginning if dropped on header
+    }
+
+    const newDraggedTask = { ...draggedTask, status: targetStatus };
+    columnTasks.splice(insertIndex, 0, newDraggedTask);
+
+    const reorderPayload = columnTasks.map((t, index) => ({ id: t.id, status: targetStatus, order: index }));
+    const finalTasks = [...otherTasks, ...columnTasks.map((t, i) => ({ ...t, order: i }))];
+    
+    setTasks(finalTasks); // Optimistic update
+    handleDragEnd(); // Reset drag states
+
+    try {
+      await fetch(`${BASE_URL}/tasks/reorder`, { method: 'PUT', headers: fetchHeaders, body: JSON.stringify({ tasks: reorderPayload }) });
+    } catch (err) { fetchTasks(); }
+  };
 
   const handleUpdateTask = (updatedTask) => setTasks(prev => prev.map(t => t.id === updatedTask.id ? { ...t, ...updatedTask } : t));
   const handleDeleteTask = (taskId) => setTasks(prev => prev.filter(t => t.id !== taskId));
@@ -182,7 +226,7 @@ export default function App() {
             <div style={{display: 'flex', gap: '0.25rem'}}>{Object.entries(priorityConfig).map(([key, val]) => (<button type="button" key={key} onClick={() => setNewTaskPriority(key)} style={{...styles.priorityBtn, borderColor: newTaskPriority === key ? val.color : 'transparent', color: val.color}}>{val.label}</button>))}</div>
             <button type="submit" style={styles.button}>+ Agregar</button>
           </form>
-          <div style={styles.board}>{columns.map(status => (<Column key={status} status={status} tasks={filteredTasks.filter(t => t.status === status)} onDrop={handleDrop} onDragOver={handleDragOver} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onOpenModal={(task) => setSelectedTask(task)} draggedTaskId={draggedTaskId} isDragOver={dragOverStatus === status} />))}</div>
+          <div style={styles.board}>{columns.map(status => (<Column key={status} status={status} tasks={filteredTasks.filter(t => t.status === status)} onDrop={handleDrop} onDragOver={handleDragOver} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onOpenModal={(task) => setSelectedTask(task)} draggedTaskId={draggedTaskId} isDragOver={dragOverStatus === status} dragOverItemId={dragOverItemId} onDragOverItem={(id) => setDragOverItemId(id)} onDragOverHeader={(isOver) => setDragOverHeader(isOver)} isDragOverHeader={dragOverHeader} />))}</div>
         </div>
         {selectedTask && <TaskModal task={selectedTask} onClose={() => setSelectedTask(null)} onUpdate={handleUpdateTask} onDelete={handleDeleteTask} onAddComment={handleAddComment} />}
       </div>
