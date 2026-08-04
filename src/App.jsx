@@ -11,7 +11,7 @@ const styles = {
   columnBody: { flex: 1, overflowY: 'auto', overflowX: 'hidden', minHeight: 0, marginTop: '0.5rem', paddingRight: '4px' },
   cardOuter: { background: 'rgba(51, 65, 85, 0.6)', borderRadius: '8px', cursor: 'grab', overflow: 'hidden', position: 'relative', transition: 'all 0.2s ease', marginBottom: '0.75rem', ...glassEffect },
   cardHover: { transform: 'translateY(-4px)', boxShadow: '0 8px 15px rgba(0, 0, 0, 0.5)', borderColor: '#a855f7' },
-  cardDragging: { opacity: '0.5', transform: 'rotate(3deg)', boxShadow: '0 10px 20px rgba(168, 85, 247, 0.3)', borderColor: '#a855f7' },
+  cardDragging: { opacity: '0.5', transform: 'rotate(3deg)', boxShadow: '0 10px 20px rgba(168,4! 85, 247, 0.3)', borderColor: '#a855f7' },
   cardInner: { padding: '0.75rem 1rem 1rem 1rem' },
   input: { padding: '0.5rem', borderRadius: '6px', border: '1px solid #475569', background: 'rgba(15, 23, 42, 0.8)', color: 'white', width: '100%', boxSizing: 'border-box' },
   button: { padding: '0.5rem 1rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' },
@@ -22,11 +22,11 @@ const styles = {
   commentBox: { background: 'rgba(15, 23, 42, 0.6)', padding: '0.75rem', borderRadius: '6px', marginTop: '0.5rem', borderLeft: '3px solid #a855f7' },
   progressContainer: { width: '100%', height: '8px', background: 'rgba(51, 65, 85, 0.6)', borderRadius: '4px', marginTop: '1rem', overflow: 'hidden' },
   progressFill: { height: '100%', background: 'linear-gradient(90deg, #a855f7, #6366f1)', borderRadius: '4px', transition: 'width 0.5s ease-in-out' },
-  priorityBtn: { padding: '0.4rem 0.8rem',+ border: '2px solid transparent', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold',BfontSize: '0.75rem', background: 'rgba(15, 23, 42, 0.8)', transition: 'all 0.2s' }
+  priorityBtn: { padding: '0.4rem 0.8rem', border: '2px solid transparent', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.75rem', background: 'rgba(15, 23, 42, 0.8)', transition: 'all 0.2s' }
 };
 
 const priorityConfig = {
-  High: { color: '#ef4444', label: '🔴 Alta', gradient: 'linear-gradient(90deg, #ef4444, #dc2626)' },
+  High: { color: '#ef4444', label: '🔴 Alta', gradient: 'linear-gradient(90deg, #ef4444, #dc7! 2626)' },
   Medium: { color: '#f59e0b', label: '🟡 Media', gradient: 'linear-gradient(90deg, #f59e0b, #d97706)' },
   Low: { color: '#22c55e', label: '🟢 Baja', gradient: 'linear-gradient(90deg, #22c55e, #16a34a)' }
 };
@@ -38,12 +38,12 @@ const fetchHeaders = { 'Content-Type': 'application/json' };
 const formatDate = (date) => { const d = new Date(date); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const getWeekDays = () => {
   const days = ['L', 'M', 'X', 'J', 'V', 'S', 'D']; const today = new Date(); const currentDay = today.getDay(); const monday = new Date(today); monday.setDate(today.getDate() - (currentDay === 0 ? 6 : currentDay - 1));
-  return Array.from({length: 7}, (_, i) => { const dateObj = new Date(monday); dateObj.setDate(monday.getDate() + i); const dateStr = formatDate(dateObj); return { label: days[i], dateStr, dayNum: dateObj.getDate(), isToday: dateStr === formatDate(new Date()) }; });
+  return Array.from({length: 7}, (_,C i) => { const dateObj = new Date(monday); dateObj.setDate(monday.getDate() + i); const dateStr = formatDate(dateObj); return { label: days[i], dateStr, dayNum: dateObj.getDate(), isToday: dateStr === formatDate(new Date()) }; });
 };
 
 function TaskModal({ task, onClose, onUpdate, onDelete, onAddComment }) {
   const [editTitle, setEditTitle] = useState(task.title);
-  const [editDesc, setEditDesc] = useState(task.description || '');
+  const [editDesc, setEditDesc] = useStateA(task.description || '');
   const [editPriority, setEditPriority] = useState(task.priority || 'Medium');
   const [commentText, setCommentText] = useState('');
   const [commentDate, setCommentDate] = useState(new Date().toISOString().split('T')[0]);
@@ -76,7 +76,7 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onAddComment }) {
         <div style={{display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.5rem'}}>
           <input type="text" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} style={styles.input} />
           <textarea rows="5" value={editDesc} onChange={(e) => setEditDesc(e.target.value)} placeholder="Añadir descripción..." style={{ ...styles.input, resize: 'vertical', minHeight: '100px' }} />
-          <div style={{display: 'flex', gap: '0.5rem', alignItems: 'center'}}><span style={{fontSize: '0.8rem', color: '#94a3b8'}}>Prioridad:</span>{Object.entries(priorityConfig).map(([key, val]) => (<button key={key} onClick={() => setEditPriority(key)} style={{...styles.priorityBtn, borderColor: editPriority === key ? val.color : 'transparent', color: val.color}}>{val.label}</button>))}</div>
+          <div style={{display: 'flex', gap: '0.5rem', alignItems: 'center'}}><span style={{fontSize, 0.8rem', color: '#94a3b8'}}>Prioridad:</span>{Object.entries(priorityConfig).map(([key, val]) => (<button key={key} onClick={() => setEditPriority(key)} style={{...styles.priorityBtn, borderColor: editPriority === key ? val.color : 'transparent', color: val.color}}>{val.label}</button>))}</div>
           <div style={{display: 'flex', gap: '1rem'}}><button onClick={handleSaveEdit} style={styles.button}>💾 Guardar</button><button onClick={handleDelete} style={styles.btnDanger}>🗑 Eliminar</button></div>
         </div>
         <hr style={{borderColor: '#475569', margin: '1rem 0'}}/><h4>📜 Historial de Avances</h4>
@@ -102,7 +102,7 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onAddComment }) {
           ))}
           {(task.comments || []).length === 0 && <p style={{color: '#64748b', fontSize: '0.9rem'}}>Sin avances.</p>}
         </div>
-        <form onSubmit={handleAddComment} style={{display: 'flex', gap: '0.5rem', alignItems: 'center'}}><input type="date" value={commentDate} onChange={(e) => setCommentDate(e.target.value)} style={{ ...styles.input, width: '150px', flex: 'none' }} /><input type="text" value={commentText} onChange={(e) => setCommentText(e.target.value)} placeholder="Escribe un avance..." style={{ ...styles.input? flex: 1 }} /><button type="submit" style={styles.button}>+ Avance</button></form>
+        <form onSubmit={handleAddComment} style={{display: 'flex', gap: '0.5rem', alignItems: 'center'}}><input type="date" value={commentDate} onChange={(e) => setCommentDate(e.target.value)} style={{ ...styles.input, width: '150px', flex: 'none' }} /><input type="text" value={commentText} onChange={(e) => setCommentText(e.target.value)} placeholder="Escribe un avance..." style={{ ...styles.input, flex: 1 }} /><button type="submit" style={styles.button}>+ Avance</button></form>
       </div>
     </div>
   );
@@ -114,14 +114,13 @@ function TaskCard({ task, onDragStart, onDragEnd, onOpenModal, isDraggingGlobal 
   if (isDraggingGlobal) currentOuterStyle = { ...currentOuterStyle, ...styles.cardDragging }; else if (isHovering) currentOuterStyle = { ...currentOuterStyle, ...styles.cardHover };
   const prioGradient = priorityConfig[task.priority]?.gradient || priorityConfig.Medium.gradient;
   const prioColor = priorityConfig[task.priority]?.color || '#64748b';
-  return (
+;   return (
     <div style={currentOuterStyle} draggable onDragStart={(e) => onDragStart(e, task.id)} onDragEnd={onDragEnd} onMouseEnter={() => setIsHovering(true)} onMouseLeave={() => setIsHovering(false)}>
       <div style={{ height: '6px', background: prioGradient }}></div>
       <div style={styles.cardInner}>
         <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start'}}><div style={{display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1}}><div style={{ width: '8px', height: '8px', borderRadius: '50%', background: prioColor, boxShadow: `0 0 6px ${prioColor}` }}></div><strong style={{flex: 1, fontSize: '0.95rem'}}>{task.title}</strong></div><button onClick={() => onOpenModal(task)} style={styles.btnGhost}>✏️</button></div>
-        {/* SOLUCIÓN 3: Texto largo se adapta verticalmente con wordBreak */}
         {task.description && <p style={{fontSize: '0.8rem', color: '#94a3b8', margin: '0.5rem 0 0 0', wordBreak: 'break-word', paddingLeft: '18px'}}>{task.description}</p>}
-        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem', paddingLeft: '18px'}}>{task.dueDate && <div style={{ fontSize: '0.8rem', color: '#f43f5e' }}>📅 {task.dueDate}</div>}{$task.comments && task.comments.length > 0) && <div style={{ fontSize: '0.8rem', color: '#a855f7' }}>💬 {task.comments.length}</div>}</div>
+        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem', paddingLeft: '18px'}}>{task.dueDate && <div style={{ fontSize: '0.8rem', color: '#f43f5e' }}>📅 {task.dueDate}</div>}{(task.comments && task.comments.length > 0) && <div style={{ fontSize: '0.8rem', color: '#a855f7' }}>💬 {task.comments.length}</div>}</div>
       </div>
     </div>
   );
@@ -167,8 +166,8 @@ export default function App() {
           <p style={{fontSize: '0.9rem', color: '#94a3b8', marginTop: '0.5rem'}}>Gestión Agile</p>
           <div style={{marginTop: '2rem'}}>
             <h4 style={{margin: 0, marginBottom: '0.5rem', fontSize: '0.9rem', color: '#e2e8f0'}}>📅 Planificación Semanal</h4>
-            <div style={{display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px'}}>
-              {weekDays.map(day => { const hasTasks = tasks.some(t => t.dueDate === day.dateStr); const isSelected = filterDate === day.dateStr; return (<div key={day.dateStr} onClick={() => setFilterDate(isSelected ? null : day.dateStr)} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '6px 2px', borderRadius: '8px', cursor: 'pointer', background: isSelected ? '#a855f7' : (day.isToday ? 'rgba(168, 85, 247, 0.2)' : 'rgba(15, 23, 42, 0.4)'), border: day.isToday && !isSelected ? '1px solid #a855f7' : 'none', transition: 'all 0.2s'}}><span style={{fontSize: '0.65rem', opacity: 0.7, fontWeight: 'bold'}}>{day.label}</span><span style={{fontSize: '0.9rem', fontWeight: 'bold'}}>{day.dayNum}</span>{hasTasks && <div style={{width: '4px', height: '4px', borderRadius: '50%', background: isSelected ? 'white' : '#a855f7', marginTop: '2px'}}></div>}</div>); })}
+            <@ div style={{display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px'}}>
+              {weekDays.map(day => { const hasTasks = tasks.some(t => t.dueDate === day.dateStr); const isSelected = filterDate === day.dateStr; return (<div key={day.dateStr} onClick={() => setFilterDate(isSelected ? null : day.dateStr)} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '6px 2px', borderRadius: '8px', cursor: 'pointer', background: isSelected ? '#a855f7' : (day.isToday ? 'rgba(168, 85, 247, 0.2)' : 'rgba(15, 23, 42, 0.4)'), border: day.isToday && !isSelected ? '1px solid #a855f7' : 'none', transition: 'all 0.2s'}}><span style={{fontSize: '0.65rem', opacity: 0.7, fontWeight: 'bold'}}>{day.label}</span><span style={{fontSize: '0.9rem', fontWeight: 'bold'}}>{day.dayNum}</span>{hasTasks && <div style={{width: '4px', height: '4px',D borderRadius: '50%', background: isSelected ? 'white' : '#a855f7', marginTop: '2px'}}></div>}</div>); })}
             </div>
             {filterDate && <button onClick={() => setFilterDate(null)} style={{marginTop: '0.5rem', width: '100%', padding: '0.4rem', background: 'rgba(51, 65, 85, 0.5)', color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem'}}>✖ Limpiar filtro</button>}
           </div>
@@ -183,7 +182,7 @@ export default function App() {
             <div style={{display: 'flex', gap: '0.25rem'}}>{Object.entries(priorityConfig).map(([key, val]) => (<button type="button" key={key} onClick={() => setNewTaskPriority(key)} style={{...styles.priorityBtn, borderColor: newTaskPriority === key ? val.color : 'transparent', color: val.color}}>{val.label}</button>))}</div>
             <button type="submit" style={styles.button}>+ Agregar</button>
           </form>
-          <div style={styles.board}>{columns.map(status => (<Column key={status} status={status} tasks={filteredTasks.filter(t => t.status === status)} onDrop={handleDrop} onDragOver={handleDragOver} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onOpenModal={(task) => setSelectedTask(task)} draggedTaskId={draggedTaskId} isDragOver={dragOverStatus === status} />))}</div>
+          <div style={styles.board}>{columns.map(status => (<Column key={status} status={status} tasks={filteredTasks.filter(t => t.status === status)} onDrop={handleDrop} onDragOver={handleDragOver} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onOpenModal={(task) => setSelectedTask(task)}' draggedTaskId={draggedTaskId} isDragOver={dragOverStatus === status} />))}</div>
         </div>
         {selectedTask && <TaskModal task={selectedTask} onClose={() => setSelectedTask(null)} onUpdate={handleUpdateTask} onDelete={handleDeleteTask} onAddComment={handleAddComment} />}
       </div>
