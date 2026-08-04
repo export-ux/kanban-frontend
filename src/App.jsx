@@ -65,7 +65,7 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onAddComment }) {
     const res = await fetch(`${BASE_URL}/comments/${commentId}`, { method: 'PUT', headers: fetchHeaders, body: JSON.stringify({ text: editCommentText }) });
     if (res.ok) {
       const updatedComment = await res.json();
-      onUpdate({ ...task, comments: task.comments.map(c => c.id === commentId ?F ? { ...c, text: updatedComment.text } : c) });
+      onUpdate({ ...task, comments: task.comments.map(c => c.id === commentId ? ? { ...c, text: updatedComment.text } : c) });
       setEditingCommentId(null);
     }
   };
