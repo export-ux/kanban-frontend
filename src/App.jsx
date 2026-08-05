@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 const glassEffect = { backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', border: '1px solid rgba(255, 255, 255, 0.08)' };
 const styles = {
   container: { display: 'flex', height: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)', color: 'white', fontFamily: 'sans-serif' },
-  sidebar: { width: '280px', background: 'rgba(30, 41, 59, 0.4)', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem', ...glassEffect },
+  sidebar: { width: '280px', background: 'rgba(30, 41, 59, 0.4)', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem', ...glassEffect, overflowY: 'auto' },
   main: { flex: 1, padding: '2rem', display: 'flex', flexDirection: 'column', overflowY: 'hidden' },
   board: { display: 'flex', gap: '1.5rem', flex: 1, marginTop: '1.5rem', overflowX: 'auto', alignItems: 'stretch' },
   columnBase: { flex: '0 0 320px', background: 'rgba(30, 41, 59, 0.25)', border: '2px solid transparent', borderRadius: '12px', padding: '1rem', display: 'flex', flexDirection: 'column', transition: 'all 0.3s ease', ...glassEffect },
@@ -55,6 +55,126 @@ const getWeekDays = () => {
   });
 };
 
+// ============ CHECKLIST DATA ============
+const checklistData = [
+  {
+    client: "Le Bon Marché",
+    items: [
+      { key: "le-bon-marche-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
+      { key: "le-bon-marche-2", text: "Reportar al área de Ventas las medidas del embarque (este cliente no requiere booking)." },
+      { key: "le-bon-marche-3", text: "Realizar e instalar el rótulo o etiqueta de identificación de la caja master." },
+      { key: "le-bon-marche-4", text: "Elaborar el Packing List Manual." },
+      { key: "le-bon-marche-5", text: "Solicitar al área de Ventas la Factura Manual." },
+      { key: "le-bon-marche-6", text: "Confirmar que el envío se realice bajo el Incoterm DDP, utilizando la cuenta Coro Cora No. 692556511." },
+      { key: "le-bon-marche-7", text: "Programar la entrega para que sea recibida antes de las 12:00 p.m." },
+      { key: "le-bon-marche-8", text: "Confirmar que el envío se realice por FedEx, debido a los requisitos de documentación de importación de Le Toit." }
+    ]
+  },
+  {
+    client: "Dreamable",
+    items: [
+      { key: "dreamable-1", text: "Elaborar el Packing List Manual." },
+      { key: "dreamable-2", text: "Reportar a Ventas las medidas del embarque con mínimo 2 días de anticipación para gestionar el booking." },
+      { key: "dreamable-3", text: "Realizar e instalar el rótulo de identificación de la caja." },
+      { key: "dreamable-4", text: "Agregar el código SMAPE suministrado por el área de Ventas." },
+      { key: "dreamable-5", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
+    ]
+  },
+  {
+    client: "Liberty",
+    items: [
+      { key: "liberty-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
+      { key: "liberty-2", text: "Realizar e imprimir los stickers con la cantidad interna, la referencia del producto y la información indicada en la PO adjunta a la SO." },
+      { key: "liberty-3", text: "Reportar a Ventas las medidas y el número de cajas con 48 horas de anticipación para gestionar el booking." },
+      { key: "liberty-4", text: "Verificar que el Booking Reference se encuentre anexado a la documentación y a la caja exterior." },
+      { key: "liberty-5", text: "Elaborar la Factura Manual y el Packing List Manual conforme a las condiciones Liberty." },
+      { key: "liberty-6", text: "Confirmar que el envío se realice bajo el Incoterm DDP, utilizando la cuenta Coro Cora." }
+    ]
+  },
+  {
+    client: "Power by People",
+    items: [
+      { key: "power-by-people-1", text: "Verificar que toda la información del pedido coincida con el PDF enviado por Ventas." },
+      { key: "power-by-people-2", text: "Informar a Ventas cuando la orden esté completa en inventario para solicitar los barcodes." },
+      { key: "power-by-people-3", text: "Realizar e imprimir los stickers con los barcodes suministrados por Ventas." },
+      { key: "power-by-people-4", text: "Realizar el rótulo de cada caja incluyendo: SKU contenidos, Cantidad por SKU, Número de caja." },
+      { key: "power-by-people-5", text: "Colocar el Formato de Autorización de Envío en la ventana de la primera caja DHL." },
+      { key: "power-by-people-6", text: "Entregar el pedido completo a Ventas 1 o 2 días antes del envío." },
+      { key: "power-by-people-7", text: "Elaborar el Packing List en Zoho." },
+      { key: "power-by-people-8", text: "Solicitar la Factura al área de Ventas." },
+      { key: "power-by-people-9", text: "Elaborar la Declaración Lacey Act." },
+      { key: "power-by-people-10", text: "Enviar a Ventas las fotografías del producto y de las cajas master." },
+      { key: "power-by-people-11", text: "Verificar que la factura incluya el Código IEC o AD (4602900000)." },
+      { key: "power-by-people-12", text: "Confirmar que el envío se realice bajo el Incoterm DDP, utilizando la cuenta Coro Cora." }
+    ]
+  },
+  {
+    client: "Williams Sonoma",
+    items: [
+      { key: "williams-sonoma-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
+      { key: "williams-sonoma-2", text: "Elaborar el Packing List." },
+      { key: "williams-sonoma-3", text: "Realizar la Factura Manual en el formato requerido por el cliente, validando si corresponde a una factura de muestras o de pedido." },
+      { key: "williams-sonoma-4", text: "Confirmar que se utilice la cuenta DHL No. 940630743 del cliente." },
+      { key: "williams-sonoma-5", text: "Confirmar que el envío se realice bajo el Incoterm EXW." }
+    ]
+  },
+  {
+    client: "Al Tayer",
+    items: [
+      { key: "al-tayer-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
+      { key: "al-tayer-2", text: "Revisar los códigos EAN y generarlos cuando los productos se despachen por sets." },
+      { key: "al-tayer-3", text: "Realizar el sticker de la etiqueta y el sticker de la bolsa." },
+      { key: "al-tayer-4", text: "Confirmar con Ventas la cuenta DHL del cliente." },
+      { key: "al-tayer-5", text: "Reportar a Ventas las medidas del embarque con 24 horas de anticipación." },
+      { key: "al-tayer-6", text: "Elaborar la Factura Manual y el Packing List Manual, incluyendo el desglose de productos por caja." },
+      { key: "al-tayer-7", text: "Confirmar que el envío se realice bajo el Incoterm EXW." }
+    ]
+  },
+  {
+    client: "Tomorrowland",
+    items: [
+      { key: "tomorrowland-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
+      { key: "tomorrowland-2", text: "Realizar el sticker pequeño con la información correspondiente." },
+      { key: "tomorrowland-3", text: "Confirmar con Ventas la cuenta FedEx del cliente." },
+      { key: "tomorrowland-4", text: "Reportar a Ventas las medidas del embarque." }
+    ]
+  },
+  {
+    client: "Tukernuck",
+    items: [
+      { key: "tukernuck-1", text: "Realizar el sticker pequeño del cliente." },
+      { key: "tukernuck-2", text: "Reportar a Ventas las medidas del embarque." },
+      { key: "tukernuck-3", text: "Reportar a Ventas las medidas y el número de cajas para gestionar el booking." },
+      { key: "tukernuck-4", text: "Elaborar la Factura en Zoho." },
+      { key: "tukernuck-5", text: "Elaborar el Packing List Manual." }
+    ]
+  },
+  {
+    client: "Harrods",
+    items: [
+      { key: "harrods-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." }
+    ]
+  },
+  {
+    client: "Tavola",
+    items: [
+      { key: "tavola-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
+      { key: "tavola-2", text: "Realizar el sticker mediano para la bolsa y el sticker pequeño para la etiqueta." },
+      { key: "tavola-3", text: "Confirmar con el cliente la fecha de recolección del pedido." },
+      { key: "tavola-4", text: "Reportar a Ventas las medidas del embarque." }
+    ]
+  },
+  {
+    client: "FXWL Limited",
+    items: [
+      { key: "fxwl-limited-1", text: "Reportar a Ventas las medidas del embarque y la fecha estimada para gestionar el booking." },
+      { key: "fxwl-limited-2", text: "Elaborar la Factura Manual." },
+      { key: "fxwl-limited-3", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
+    ]
+  }
+];
+
+// ============ TASK MODAL ============
 function TaskModal({ task, onClose, onUpdate, onDelete, onRefresh }) {
   const [editTitle, setEditTitle] = useState(task.title);
   const [editDesc, setEditDesc] = useState(task.description || '');
@@ -87,26 +207,16 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onRefresh }) {
         method: 'POST', headers: fetchHeaders,
         body: JSON.stringify({ text: commentText, date: commentDate })
       });
-      if (res.ok) {
-        setCommentText('');
-        onRefresh();
-      } else {
-        const errData = await res.json().catch(() => ({}));
-        setCommentError(`Error al guardar avance (${res.status}): ${errData.error || 'Desconocido'}`);
-      }
-    } catch (err) {
-      setCommentError('Error de conexión. ¿Está el servidor activo?');
-    }
+      if (res.ok) { setCommentText(''); onRefresh(); }
+      else { const errData = await res.json().catch(() => ({})); setCommentError(`Error al guardar avance (${res.status}): ${errData.error || 'Desconocido'}`); }
+    } catch (err) { setCommentError('Error de conexión. ¿Está el servidor activo?'); }
   };
 
   const handleDeleteComment = async (commentId) => {
     try {
       const res = await fetch(`${BASE_URL}/comments/${commentId}`, { method: 'DELETE', headers: fetchHeaders });
-      if (res.ok) { onRefresh(); }
-      else { setCommentError('Error al eliminar avance'); }
-    } catch (err) {
-      setCommentError('Error de conexión al eliminar avance');
-    }
+      if (res.ok) { onRefresh(); } else { setCommentError('Error al eliminar avance'); }
+    } catch (err) { setCommentError('Error de conexión al eliminar avance'); }
   };
 
   const handleSaveEditComment = async (commentId) => {
@@ -116,15 +226,8 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onRefresh }) {
         method: 'PUT', headers: fetchHeaders,
         body: JSON.stringify({ text: editCommentText })
       });
-      if (res.ok) {
-        setEditingCommentId(null);
-        onRefresh();
-      } else {
-        setCommentError('Error al editar avance');
-      }
-    } catch (err) {
-      setCommentError('Error de conexión al editar avance');
-    }
+      if (res.ok) { setEditingCommentId(null); onRefresh(); } else { setCommentError('Error al editar avance'); }
+    } catch (err) { setCommentError('Error de conexión al editar avance'); }
   };
 
   return (
@@ -148,16 +251,13 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onRefresh }) {
             <button onClick={handleDelete} style={styles.btnDanger}>🗑 Eliminar</button>
           </div>
         </div>
-
         <hr style={{borderColor: '#475569', margin: '1rem 0'}}/>
         <h4>📜 Historial de Avances</h4>
-
         {commentError && (
           <div style={{background: 'rgba(239, 68, 68, 0.2)', border: '1px solid #ef4444', padding: '0.5rem', borderRadius: '6px', marginBottom: '0.5rem', fontSize: '0.8rem', color: '#fca5a5'}}>
             ⚠️ {commentError}
           </div>
         )}
-
         <div style={{marginBottom: '1rem'}}>
           {(task.comments || []).map(c => (
             <div key={c.id} style={styles.commentBox}>
@@ -180,7 +280,6 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onRefresh }) {
           ))}
           {(task.comments || []).length === 0 && <p style={{color: '#64748b', fontSize: '0.9rem'}}>Sin avances.</p>}
         </div>
-
         <form onSubmit={handleAddComment} style={{display: 'flex', gap: '0.5rem', alignItems: 'center'}}>
           <input type="date" value={commentDate} onChange={(e) => setCommentDate(e.target.value)} style={{ ...styles.input, width: '150px', flex: 'none' }} />
           <input type="text" value={commentText} onChange={(e) => setCommentText(e.target.value)} placeholder="Escribe un avance..." style={{ ...styles.input, flex: 1 }} />
@@ -191,6 +290,7 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onRefresh }) {
   );
 }
 
+// ============ TASK CARD ============
 function TaskCard({ task, onDragStart, onDragEnd, onOpenModal, isDraggingGlobal, onDragOverItem, isDragOverItem }) {
   const [isHovering, setIsHovering] = useState(false);
   let currentOuterStyle = styles.cardOuter;
@@ -222,19 +322,13 @@ function TaskCard({ task, onDragStart, onDragEnd, onOpenModal, isDraggingGlobal,
   );
 }
 
+// ============ COLUMN ============
 function Column({ status, tasks, onDrop, onDragOver, onDragStart, onDragEnd, onOpenModal, draggedTaskId, isDragOver, dragOverItemId, onDragOverItem }) {
   const columnStyle = isDragOver ? { ...styles.columnBase, ...styles.columnHighlight } : styles.columnBase;
   return (
     <div style={columnStyle} onDragOver={(e) => onDragOver(e, status)} onDrop={(e) => onDrop(e, status)}>
       <h3 style={{borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem', margin: 0}}>{status} ({tasks.length})</h3>
-      <div
-        style={styles.columnBody}
-        onDragOver={(e) => {
-          if (e.target === e.currentTarget) {
-            onDragOverItem(null);
-          }
-        }}
-      >
+      <div style={styles.columnBody} onDragOver={(e) => { if (e.target === e.currentTarget) { onDragOverItem(null); } }}>
         {tasks.map(task => (
           <TaskCard key={task.id} task={task} onDragStart={onDragStart} onDragEnd={onDragEnd} onOpenModal={onOpenModal} isDraggingGlobal={draggedTaskId === task.id} onDragOverItem={onDragOverItem} isDragOverItem={dragOverItemId === task.id} />
         ))}
@@ -243,6 +337,91 @@ function Column({ status, tasks, onDrop, onDragOver, onDragStart, onDragEnd, onO
   );
 }
 
+// ============ CHECKLIST VIEW ============
+function ChecklistView({ checklistStates, onToggleCheck }) {
+  const [expandedClients, setExpandedClients] = useState({});
+  const toggleExpand = (client) => setExpandedClients(prev => ({ ...prev, [client]: !prev[client] }));
+
+  const totalItems = checklistData.reduce((sum, c) => sum + c.items.length, 0);
+  const totalChecked = checklistData.reduce((sum, c) => sum + c.items.filter(i => checklistStates[i.key]).length, 0);
+  const totalPercent = totalItems === 0 ? 0 : Math.round((totalChecked / totalItems) * 100);
+
+  return (
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflowY: 'auto', paddingRight: '8px' }}>
+      <div style={{marginBottom: '1.5rem'}}>
+        <h2 style={{margin: 0, fontSize: '1.4rem'}}>📋 Checklist de Condiciones de Despacho</h2>
+        <p style={{margin: '0.5rem 0 0 0', color: '#a855f7', fontSize: '1rem', fontWeight: 'bold'}}>CLIENTES ESPECIALES – CORO CORA</p>
+      </div>
+
+      <div style={{marginBottom: '1.5rem', background: 'rgba(30, 41, 59, 0.4)', padding: '1rem', borderRadius: '8px', ...glassEffect}}>
+        <div style={{display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#94a3b8', marginBottom: '0.25rem'}}>
+          <span>Progreso General</span>
+          <span>{totalChecked} / {totalItems} ({totalPercent}%)</span>
+        </div>
+        <div style={styles.progressContainer}>
+          <div style={{...styles.progressFill, width: `${totalPercent}%`}}></div>
+        </div>
+      </div>
+
+      <div style={{display: 'flex', flexDirection: 'column', gap: '0.75rem'}}>
+        {checklistData.map(clientGroup => {
+          const isExpanded = expandedClients[clientGroup.client] !== false;
+          const checkedCount = clientGroup.items.filter(i => checklistStates[i.key]).length;
+          const clientPercent = clientGroup.items.length === 0 ? 0 : Math.round((checkedCount / clientGroup.items.length) * 100);
+          const isComplete = checkedCount === clientGroup.items.length;
+
+          return (
+            <div key={clientGroup.client} style={{background: 'rgba(30, 41, 59, 0.4)', borderRadius: '8px', overflow: 'hidden', ...glassEffect}}>
+              <div
+                onClick={() => toggleExpand(clientGroup.client)}
+                style={{padding: '0.75rem 1rem', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: isComplete ? 'rgba(34, 197, 94, 0.1)' : 'transparent', borderBottom: isExpanded ? '1px solid rgba(255,255,255,0.05)' : 'none'}}
+              >
+                <div style={{display: 'flex', alignItems: 'center', gap: '0.5rem'}}>
+                  <span style={{fontSize: '0.7rem', color: '#94a3b8'}}>{isExpanded ? '▼' : '▶'}</span>
+                  <span style={{fontWeight: 'bold', fontSize: '0.95rem', color: isComplete ? '#22c55e' : '#e2e8f0'}}>{clientGroup.client}</span>
+                  {isComplete && <span style={{fontSize: '0.7rem', color: '#22c55e'}}>✅</span>}
+                </div>
+                <div style={{display: 'flex', alignItems: 'center', gap: '0.75rem'}}>
+                  <span style={{fontSize: '0.75rem', color: '#94a3b8'}}>{checkedCount}/{clientGroup.items.length}</span>
+                  <div style={{width: '60px', height: '5px', background: 'rgba(51, 65, 85, 0.6)', borderRadius: '3px', overflow: 'hidden'}}>
+                    <div style={{height: '100%', width: `${clientPercent}%`, background: isComplete ? '#22c55e' : 'linear-gradient(90deg, #a855f7, #6366f1)', borderRadius: '3px', transition: 'width 0.3s'}}></div>
+                  </div>
+                </div>
+              </div>
+              {isExpanded && (
+                <div style={{padding: '0.5rem 1rem 0.75rem 1rem'}}>
+                  {clientGroup.items.map((item, idx) => {
+                    const isChecked = checklistStates[item.key] || false;
+                    return (
+                      <div
+                        key={item.key}
+                        onClick={() => onToggleCheck(item.key, !isChecked)}
+                        style={{display: 'flex', alignItems: 'flex-start', gap: '0.5rem', padding: '0.4rem 0', cursor: 'pointer', opacity: isChecked ? 0.55 : 1, transition: 'opacity 0.2s', borderBottom: idx < clientGroup.items.length - 1 ? '1px solid rgba(255,255,255,0.03)' : 'none'}}
+                      >
+                        <div style={{
+                          width: '18px', height: '18px', borderRadius: '4px', border: isChecked ? 'none' : '2px solid #6366f1',
+                          background: isChecked ? '#22c55e' : 'transparent', flexShrink: 0, marginTop: '1px',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.65rem', color: 'white', fontWeight: 'bold', transition: 'all 0.2s'
+                        }}>
+                          {isChecked ? '✓' : ''}
+                        </div>
+                        <span style={{fontSize: '0.85rem', color: isChecked ? '#64748b' : '#e2e8f0', textDecoration: isChecked ? 'line-through' : 'none', lineHeight: '1.4', transition: 'all 0.2s'}}>
+                          {item.text}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ============ MAIN APP ============
 export default function App() {
   const [tasks, setTasks] = useState([]);
   const [draggedTaskId, setDraggedTaskId] = useState(null);
@@ -256,6 +435,9 @@ export default function App() {
   const selectedTask = selectedTaskId ? tasks.find(t => t.id === selectedTaskId) || null : null;
   const weekDays = getWeekDays();
 
+  const [activeView, setActiveView] = useState('kanban');
+  const [checklistStates, setChecklistStates] = useState({});
+
   const fetchTasks = () => {
     fetch(`${BASE_URL}/tasks`, { headers: fetchHeaders })
       .then(res => res.json())
@@ -263,7 +445,28 @@ export default function App() {
       .catch(err => console.error('Error fetching tasks:', err));
   };
 
-  useEffect(() => { fetchTasks(); }, []);
+  const fetchChecklist = () => {
+    fetch(`${BASE_URL}/checklist`, { headers: fetchHeaders })
+      .then(res => res.json())
+      .then(data => {
+        const stateMap = {};
+        if (Array.isArray(data)) data.forEach(item => { stateMap[item.itemKey] = item.checked; });
+        setChecklistStates(stateMap);
+      })
+      .catch(err => console.error('Error fetching checklist:', err));
+  };
+
+  useEffect(() => { fetchTasks(); fetchChecklist(); }, []);
+
+  const handleToggleCheck = async (itemKey, checked) => {
+    try {
+      const res = await fetch(`${BASE_URL}/checklist/${itemKey}`, {
+        method: 'PUT', headers: fetchHeaders,
+        body: JSON.stringify({ checked })
+      });
+      if (res.ok) { fetchChecklist(); }
+    } catch (err) { console.error('Error toggling checklist:', err); }
+  };
 
   const handleCreateTask = async (e) => {
     e.preventDefault();
@@ -322,55 +525,107 @@ export default function App() {
         <div style={styles.sidebar}>
           <h2 style={{ color: '#a855f7', margin: 0 }}>PMS Pro 🚀</h2>
           <p style={{fontSize: '0.9rem', color: '#94a3b8', marginTop: '0.5rem'}}>Gestión Agile</p>
-          <div style={{marginTop: '2rem'}}>
-            <h4 style={{margin: 0, marginBottom: '0.5rem', fontSize: '0.9rem', color: '#e2e8f0'}}>📅 Planificación Semanal</h4>
-            <div style={{display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px'}}>
-              {weekDays.map(day => {
-                const hasTasks = tasks.some(t => t.dueDate === day.dateStr);
-                const isSelected = filterDate === day.dateStr;
+
+          <div style={{display: 'flex', gap: '0.25rem', marginTop: '0.5rem'}}>
+            <button
+              onClick={() => setActiveView('kanban')}
+              style={{flex: 1, padding: '0.5rem', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.75rem', transition: 'all 0.2s', background: activeView === 'kanban' ? '#a855f7' : 'rgba(51, 65, 85, 0.5)', color: activeView === 'kanban' ? 'white' : '#94a3b8'}}
+            >
+              📋 Kanban
+            </button>
+            <button
+              onClick={() => setActiveView('checklist')}
+              style={{flex: 1, padding: '0.5rem', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.75rem', transition: 'all 0.2s', background: activeView === 'checklist' ? '#a855f7' : 'rgba(51, 65, 85, 0.5)', color: activeView === 'checklist' ? 'white' : '#94a3b8'}}
+            >
+              ✅ Clientes
+            </button>
+          </div>
+
+          {activeView === 'kanban' && (
+            <div style={{marginTop: '0.5rem'}}>
+              <h4 style={{margin: 0, marginBottom: '0.5rem', fontSize: '0.9rem', color: '#e2e8f0'}}>📅 Planificación Semanal</h4>
+              <div style={{display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px'}}>
+                {weekDays.map(day => {
+                  const hasTasks = tasks.some(t => t.dueDate === day.dateStr);
+                  const isSelected = filterDate === day.dateStr;
+                  return (
+                    <div key={day.dateStr} onClick={() => setFilterDate(isSelected ? null : day.dateStr)} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '6px 2px', borderRadius: '8px', cursor: 'pointer', background: isSelected ? '#a855f7' : (day.isToday ? 'rgba(168, 85, 247, 0.2)' : 'rgba(15, 23, 42, 0.4)'), border: day.isToday && !isSelected ? '1px solid #a855f7' : 'none', transition: 'all 0.2s'}}>
+                      <span style={{fontSize: '0.65rem', opacity: 0.7, fontWeight: 'bold'}}>{day.label}</span>
+                      <span style={{fontSize: '0.9rem', fontWeight: 'bold'}}>{day.dayNum}</span>
+                      {hasTasks && <div style={{width: '4px', height: '4px', borderRadius: '50%', background: isSelected ? 'white' : '#a855f7', marginTop: '2px'}}></div>}
+                    </div>
+                  );
+                })}
+              </div>
+              {filterDate && <button onClick={() => setFilterDate(null)} style={{marginTop: '0.5rem', width: '100%', padding: '0.4rem', background: 'rgba(51, 65, 85, 0.5)', color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem'}}>✖ Limpiar filtro</button>}
+            </div>
+          )}
+
+          {activeView === 'checklist' && (
+            <div style={{marginTop: '0.5rem'}}>
+              {checklistData.map(cg => {
+                const checked = cg.items.filter(i => checklistStates[i.key]).length;
+                const pct = cg.items.length === 0 ? 0 : Math.round((checked / cg.items.length) * 100);
+                const isComplete = checked === cg.items.length;
                 return (
-                  <div key={day.dateStr} onClick={() => setFilterDate(isSelected ? null : day.dateStr)} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '6px 2px', borderRadius: '8px', cursor: 'pointer', background: isSelected ? '#a855f7' : (day.isToday ? 'rgba(168, 85, 247, 0.2)' : 'rgba(15, 23, 42, 0.4)'), border: day.isToday && !isSelected ? '1px solid #a855f7' : 'none', transition: 'all 0.2s'}}>
-                    <span style={{fontSize: '0.65rem', opacity: 0.7, fontWeight: 'bold'}}>{day.label}</span>
-                    <span style={{fontSize: '0.9rem', fontWeight: 'bold'}}>{day.dayNum}</span>
-                    {hasTasks && <div style={{width: '4px', height: '4px', borderRadius: '50%', background: isSelected ? 'white' : '#a855f7', marginTop: '2px'}}></div>}
+                  <div key={cg.client} style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.3rem 0', fontSize: '0.75rem'}}>
+                    <span style={{color: isComplete ? '#22c55e' : '#94a3b8', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1}}>{isComplete ? '✅' : '⬜'} {cg.client}</span>
+                    <span style={{color: isComplete ? '#22c55e' : '#64748b', flexShrink: 0, marginLeft: '4px'}}>{pct}%</span>
                   </div>
                 );
               })}
             </div>
-            {filterDate && <button onClick={() => setFilterDate(null)} style={{marginTop: '0.5rem', width: '100%', padding: '0.4rem', background: 'rgba(51, 65, 85, 0.5)', color: '#e2e8f0', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem'}}>✖ Limpiar filtro</button>}
-          </div>
-          <div style={{marginTop: '2rem', fontSize: '0.8rem', color: '#64748b', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1rem'}}>
-            <p>Mostrando: {totalFiltered} tareas</p>
-            <p>Completadas: {doneFiltered}</p>
+          )}
+
+          <div style={{marginTop: 'auto', fontSize: '0.8rem', color: '#64748b', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1rem'}}>
+            {activeView === 'kanban' ? (
+              <>
+                <p>Mostrando: {totalFiltered} tareas</p>
+                <p>Completadas: {doneFiltered}</p>
+              </>
+            ) : (
+              <>
+                <p>Clientes: {checklistData.length}</p>
+                <p>Ítems: {checklistData.reduce((s, c) => s + c.items.length, 0)}</p>
+              </>
+            )}
           </div>
         </div>
+
         <div style={styles.main}>
-          <h2 style={{marginTop: 0, marginBottom: '1rem'}}>Tablero de Tareas</h2>
-          <div style={{marginBottom: '1rem'}}>
-            <div style={{display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.25rem'}}>
-              <span>Progreso {filterDate ? '(Filtrado)' : 'General'}</span>
-              <span>{progressPercent}%</span>
-            </div>
-            <div style={styles.progressContainer}>
-              <div style={{...styles.progressFill, width: `${progressPercent}%`}}></div>
-            </div>
-          </div>
-          <form onSubmit={handleCreateTask} style={{ background: 'rgba(30, 41, 59, 0.4)', padding: '1rem', borderRadius: '8px', display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap', ...glassEffect }}>
-            <input type="text" placeholder="¿Qué necesitas hacer?" value={newTaskTitle} onChange={(e) => setNewTaskTitle(e.target.value)} style={{ ...styles.input, flex: 1, minWidth: '150px' }} />
-            <input type="date" value={newTaskDate} onChange={(e) => setNewTaskDate(e.target.value)} style={{ ...styles.input, flex: '0 0 160px' }} />
-            <div style={{display: 'flex', gap: '0.25rem'}}>
-              {Object.entries(priorityConfig).map(([key, val]) => (
-                <button type="button" key={key} onClick={() => setNewTaskPriority(key)} style={{...styles.priorityBtn, borderColor: newTaskPriority === key ? val.color : 'transparent', color: val.color}}>{val.label}</button>
-              ))}
-            </div>
-            <button type="submit" style={styles.button}>+ Agregar</button>
-          </form>
-          <div style={styles.board}>
-            {columns.map(status => (
-              <Column key={status} status={status} tasks={filteredTasks.filter(t => t.status === status)} onDrop={handleDrop} onDragOver={handleDragOver} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onOpenModal={(task) => setSelectedTaskId(task.id)} draggedTaskId={draggedTaskId} isDragOver={dragOverStatus === status} dragOverItemId={dragOverItemId} onDragOverItem={(id) => setDragOverItemId(id)} />
-            ))}
-          </div>
+          {activeView === 'kanban' ? (
+            <>
+              <h2 style={{marginTop: 0, marginBottom: '1rem'}}>Tablero de Tareas</h2>
+              <div style={{marginBottom: '1rem'}}>
+                <div style={{display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.25rem'}}>
+                  <span>Progreso {filterDate ? '(Filtrado)' : 'General'}</span>
+                  <span>{progressPercent}%</span>
+                </div>
+                <div style={styles.progressContainer}>
+                  <div style={{...styles.progressFill, width: `${progressPercent}%`}}></div>
+                </div>
+              </div>
+              <form onSubmit={handleCreateTask} style={{ background: 'rgba(30, 41, 59, 0.4)', padding: '1rem', borderRadius: '8px', display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap', ...glassEffect }}>
+                <input type="text" placeholder="¿Qué necesitas hacer?" value={newTaskTitle} onChange={(e) => setNewTaskTitle(e.target.value)} style={{ ...styles.input, flex: 1, minWidth: '150px' }} />
+                <input type="date" value={newTaskDate} onChange={(e) => setNewTaskDate(e.target.value)} style={{ ...styles.input, flex: '0 0 160px' }} />
+                <div style={{display: 'flex', gap: '0.25rem'}}>
+                  {Object.entries(priorityConfig).map(([key, val]) => (
+                    <button type="button" key={key} onClick={() => setNewTaskPriority(key)} style={{...styles.priorityBtn, borderColor: newTaskPriority === key ? val.color : 'transparent', color: val.color}}>{val.label}</button>
+                  ))}
+                </div>
+                <button type="submit" style={styles.button}>+ Agregar</button>
+              </form>
+              <div style={styles.board}>
+                {columns.map(status => (
+                  <Column key={status} status={status} tasks={filteredTasks.filter(t => t.status === status)} onDrop={handleDrop} onDragOver={handleDragOver} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onOpenModal={(task) => setSelectedTaskId(task.id)} draggedTaskId={draggedTaskId} isDragOver={dragOverStatus === status} dragOverItemId={dragOverItemId} onDragOverItem={(id) => setDragOverItemId(id)} />
+                ))}
+              </div>
+            </>
+          ) : (
+            <ChecklistView checklistStates={checklistStates} onToggleCheck={handleToggleCheck} />
+          )}
         </div>
+
         {selectedTask && <TaskModal task={selectedTask} onClose={() => setSelectedTaskId(null)} onUpdate={handleUpdateTask} onDelete={handleDeleteTask} onRefresh={fetchTasks} />}
       </div>
     </>
