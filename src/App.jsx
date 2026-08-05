@@ -396,7 +396,7 @@ function ChecklistView({ checklistStates, onToggleCheck }) {
                       <div
                         key={item.key}
                         onClick={() => onToggleCheck(item.key, !isChecked)}
-                        style={{display: 'flex', alignItems: 'flex-start', gap: '0.5rem', padding: '0.4rem 0', cursor: 'pointer', opacity: isChecked ? 0.55 : 1, transition: 'opacity 0.2s', borderBottom: idx < clientGroup.items.length - 1 ? '1px solid rgba(255,255,255,0.03)' : 'none'}}
+                        style={{display: 'flex', alignItems: 'flex-start', gap: '0.5rem', padding: '0.4rem 0', cursor: 'pointer', opacity: isChecked ? 0.55 : 1, borderBottom: idx < clientGroup.items.length - 1 ? '1px solid rgba(255,255,255,0.03)' : 'none'}}
                       >
                         <div style={{
                           width: '18px', height: '18px', borderRadius: '4px', border: isChecked ? 'none' : '2px solid #6366f1',
@@ -459,13 +459,16 @@ export default function App() {
   useEffect(() => { fetchTasks(); fetchChecklist(); }, []);
 
   const handleToggleCheck = async (itemKey, checked) => {
+    setChecklistStates(prev => ({ ...prev, [itemKey]: checked }));
     try {
-      const res = await fetch(`${BASE_URL}/checklist/${itemKey}`, {
+      await fetch(`${BASE_URL}/checklist/${itemKey}`, {
         method: 'PUT', headers: fetchHeaders,
         body: JSON.stringify({ checked })
       });
-      if (res.ok) { fetchChecklist(); }
-    } catch (err) { console.error('Error toggling checklist:', err); }
+    } catch (err) {
+      setChecklistStates(prev => ({ ...prev, [itemKey]: !checked }));
+      console.error('Error toggling checklist:', err);
+    }
   };
 
   const handleCreateTask = async (e) => {
