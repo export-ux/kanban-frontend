@@ -65,7 +65,7 @@ const checklistData = [
       { key: "le-bon-marche-3", text: "Realizar e instalar el rótulo o etiqueta de identificación de la caja master." },
       { key: "le-bon-marche-4", text: "Elaborar el Packing List Manual." },
       { key: "le-bon-marche-5", text: "Solicitar al área de Ventas la Factura Manual." },
-      { key: "le-bon-marche-6", text: "Confirmar que el envío se realice bajo el Incoterm DDP, utilizando la cuenta Coro Cora No. 692556511." },
+      { key: "le-bon-marche-6", text: "Confirmar que el envío se realice bajo el Incoterm DDP, utilizando la cuenta Coro Cora." },
       { key: "le-bon-marche-7", text: "Programar la entrega para que sea recibida antes de las 12:00 p.m." },
       { key: "le-bon-marche-8", text: "Confirmar que el envío se realice por FedEx, debido a los requisitos de documentación de importación de Le Toit." }
     ]
@@ -114,7 +114,7 @@ const checklistData = [
       { key: "williams-sonoma-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
       { key: "williams-sonoma-2", text: "Elaborar el Packing List." },
       { key: "williams-sonoma-3", text: "Realizar la Factura Manual en el formato requerido por el cliente, validando si corresponde a una factura de muestras o de pedido." },
-      { key: "williams-sonoma-4", text: "Confirmar que se utilice la cuenta DHL No. 940630743 del cliente." },
+      { key: "williams-sonoma-4", text: "Confirmar que se utilice la cuenta DHL del cliente." },
       { key: "williams-sonoma-5", text: "Confirmar que el envío se realice bajo el Incoterm EXW." }
     ]
   },
