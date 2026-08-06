@@ -115,7 +115,7 @@ const checklistData = [
       { key: "williams-sonoma-2", text: "Elaborar el Packing List." },
       { key: "williams-sonoma-3", text: "Realizar la Factura Manual en el formato requerido por el cliente, validando si corresponde a una factura de muestras o de pedido." },
       { key: "williams-sonoma-4", text: "Confirmar que se utilice la cuenta DHL del cliente." },
-      { key: "williams-sonoma-5", text: "Confirmar que el envío se realice bajo el Incoterm EXW." }
+      { key: "williams-sonoma-5", text: "Confirmar que el envío se realice bajo el Incoterm EXW." },
       { key: "williams-sonoma-6", text: "Realizar e imprimir rotulo de caja" }
     ]
   },
