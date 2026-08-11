@@ -88,7 +88,7 @@ const checklistData = [
       { key: "liberty-3", text: "Reportar a Ventas las medidas y el número de cajas con 48 horas de anticipación para gestionar el booking." },
       { key: "liberty-4", text: "Verificar que el Booking Reference se encuentre anexado a la documentación y a la caja exterior." },
       { key: "liberty-5", text: "Elaborar la Factura Manual y el Packing List Manual conforme a las condiciones Liberty." },
-      { key: "liberty-6", text: "Confirmar que el envío se realice bajo el Incoterm DDP, utilizando la cuenta Coro Cora." }
+      { key: "liberty-6", text: "Confirmar que el envío se realice bajo el Incoterm DAP, utilizando la cuenta Coro Cora." }
     ]
   },
   {
