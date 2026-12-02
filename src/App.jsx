@@ -62,21 +62,22 @@ const checklistData = [
     items: [
       { key: "le-bon-marche-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
       { key: "le-bon-marche-2", text: "Reportar al área de Ventas las medidas del embarque (este cliente no requiere booking)." },
-      { key: "le-bon-marche-3", text: "Realizar e instalar el rótulo o etiqueta de identificación de la caja master." },
-      { key: "le-bon-marche-4", text: "Elaborar el Packing List Manual." },
-      { key: "le-bon-marche-5", text: "Solicitar al área de Ventas la Factura Manual." },
-      { key: "le-bon-marche-6", text: "Confirmar que el envío se realice bajo el Incoterm DDP, utilizando la cuenta Coro Cora." },
-      { key: "le-bon-marche-7", text: "Programar la entrega para que sea recibida antes de las 12:00 p.m." },
-      { key: "le-bon-marche-8", text: "Confirmar que el envío se realice por FedEx, debido a los requisitos de documentación de importación de Le Toit." }
+      { key: "le-bon-marche-3", text: "Elaborar y entregar al area de empaque los stickers para bolsa y etiqueta." },
+      { key: "le-bon-marche-4", text: "Elaborar la factura de forma manual con formato propio del cliente (importador le bon marche)" },
+      { key: "le-bon-marche-5", text: "Elaborar el Packing List y corroborar que lleve las respectivas notas." },
+      { key: "le-bon-marche-6", text: "Elaborar y entregar al area de despachos rotulos de caja." },
+      { key: "le-bon-marche-7", text: "Confirmar que el envío se realice bajo el Incoterm DDP, utilizando la cuenta Coro Cora." },
+      { key: "le-bon-marche-8", text: "Programar la entrega para que sea recibida antes de las 12:00 p.m." },
+      { key: "le-bon-marche-9", text: "Confirmar que el envío se realice por FedEx, debido a los requisitos de documentación de importación de Le Toit." }
     ]
   },
   {
     client: "Dreamable",
     items: [
-      { key: "dreamable-1", text: "Elaborar el Packing List Manual." },
-      { key: "dreamable-2", text: "Reportar a Ventas las medidas del embarque con mínimo 2 días de anticipación para gestionar el booking." },
-      { key: "dreamable-3", text: "Realizar e instalar el rótulo de identificación de la caja." },
-      { key: "dreamable-4", text: "Agregar el código SMAPE suministrado por el área de Ventas." },
+      { key: "dreamable-1", text: "Reportar a Ventas las medidas del embarque con mínimo 2 días de anticipación para gestionar el booking." },
+      { key: "dreamable-2", text: "Elaborar y entregar al area de empaque los stickers para bolsa y etiqueta." },
+      { key: "dreamable-3", text: "Elaborar el Packing List y corroborar que lleve booking reef y codigo SMAPE" },
+      { key: "dreamable-4", text: "Elaborar y entregar al area de despachos rotulos de caja." },
       { key: "dreamable-5", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
     ]
   },
@@ -84,11 +85,12 @@ const checklistData = [
     client: "Liberty",
     items: [
       { key: "liberty-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
-      { key: "liberty-2", text: "Realizar e imprimir los stickers con la cantidad interna, la referencia del producto y la información indicada en la PO adjunta a la SO." },
+      { key: "liberty-2", text: "Realizar e imprimir los stickers para bolsa con la cantidad interna por bolsa, la referencia del producto y la información indicada en la PO adjunta a la SO." },
       { key: "liberty-3", text: "Reportar a Ventas las medidas y el número de cajas con 48 horas de anticipación para gestionar el booking." },
-      { key: "liberty-4", text: "Verificar que el Booking Reference se encuentre anexado a la documentación y a la caja exterior." },
-      { key: "liberty-5", text: "Elaborar la Factura Manual y el Packing List Manual conforme a las condiciones Liberty." },
-      { key: "liberty-6", text: "Confirmar que el envío se realice bajo el Incoterm DAP, utilizando la cuenta Coro Cora." }
+      { key: "liberty-4", text: "Elaborar la factura de forma manual y corroborar que lleve booking reef y PO" },
+      { key: "liberty-5", text: "Elaborar el Packing List y corroborar que lleve booking reef y PO" },
+      { key: "liberty-6", text: "Elaborar y entregar al area de despachos rotulos de caja." },
+      { key: "liberty-7", text: "Confirmar que el envío se realice bajo el Incoterm DAP, utilizando la cuenta Coro Cora." }
     ]
   },
   {
@@ -97,80 +99,126 @@ const checklistData = [
       { key: "power-by-people-1", text: "Verificar que toda la información del pedido coincida con el PDF enviado por Ventas." },
       { key: "power-by-people-2", text: "Informar a Ventas cuando la orden esté completa en inventario para solicitar los barcodes." },
       { key: "power-by-people-3", text: "Realizar e imprimir los stickers con los barcodes suministrados por Ventas." },
-      { key: "power-by-people-4", text: "Realizar el rótulo de cada caja incluyendo: SKU contenidos, Cantidad por SKU, Número de caja." },
-      { key: "power-by-people-5", text: "Colocar el Formato de Autorización de Envío en la ventana de la primera caja DHL." },
-      { key: "power-by-people-6", text: "Entregar el pedido completo a Ventas 1 o 2 días antes del envío." },
-      { key: "power-by-people-7", text: "Elaborar el Packing List en Zoho." },
-      { key: "power-by-people-8", text: "Solicitar la Factura al área de Ventas." },
-      { key: "power-by-people-9", text: "Elaborar la Declaración Lacey Act." },
-      { key: "power-by-people-10", text: "Enviar a Ventas las fotografías del producto y de las cajas master." },
-      { key: "power-by-people-11", text: "Verificar que la factura incluya el Código IEC o AD (4602900000)." },
-      { key: "power-by-people-12", text: "Confirmar que el envío se realice bajo el Incoterm DDP, utilizando la cuenta Coro Cora." }
+      { key: "power-by-people-4", text: "Solicitar la Factura al área de Ventas o realizarla. Debe incluir codigo AD (4602900000) y el incoterm (DDP)." },
+      { key: "power-by-people-5", text: "Entregar el pedido completo a Ventas 1 o 2 días antes del envío." },
+      { key: "power-by-people-6", text: "Realizar el rótulo de cada caja incluyendo: SKU contenidos, Cantidad por SKU, Número de caja con la informacion del cliente adjunta en la SO." },
+      { key: "power-by-people-7", text: "Elaborar la Declaración Lacey Act." },
+      { key: "power-by-people-8", text: "Colocar el Formato de Autorización de Envío suministrado por ventas en la ventana de la primera caja DHL." },
+      { key: "power-by-people-9", text: "Confirmar que el envío se realice bajo el Incoterm DDP, utilizando la cuenta Coro Cora." }
     ]
   },
   {
     client: "Williams Sonoma",
     items: [
       { key: "williams-sonoma-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
-      { key: "williams-sonoma-2", text: "Elaborar el Packing List." },
-      { key: "williams-sonoma-3", text: "Realizar la Factura Manual en el formato requerido por el cliente, validando si corresponde a una factura de muestras o de pedido." },
-      { key: "williams-sonoma-4", text: "Confirmar que se utilice la cuenta DHL del cliente." },
-      { key: "williams-sonoma-5", text: "Confirmar que el envío se realice bajo el Incoterm EXW." },
-      { key: "williams-sonoma-6", text: "Realizar e imprimir rotulo de caja." }
+      { key: "williams-sonoma-2", text: "Realizar la Factura Manual en el formato requerido por el cliente, validando si corresponde a una factura de muestras o de pedido." },
+      { key: "williams-sonoma-3", text: "Elaborar el Packing List manual." },
+      { key: "williams-sonoma-4", text: "Realizar e imprimir rotulo de caja." }
+      { key: "williams-sonoma-5", text: "Confirmar que se utilice la cuenta DHL del cliente." },
+      { key: "williams-sonoma-6", text: "Confirmar que el envío se realice bajo el Incoterm EXW." },
+      
     ]
   },
   {
     client: "Al Tayer",
     items: [
       { key: "al-tayer-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
-      { key: "al-tayer-2", text: "Revisar los códigos EAN y generarlos cuando los productos se despachen por sets." },
+      { key: "al-tayer-2", text: "Revisar los códigos EAN y generarlos cuando se requiera." },
       { key: "al-tayer-3", text: "Realizar el sticker de la etiqueta y el sticker de la bolsa." },
-      { key: "al-tayer-4", text: "Confirmar con Ventas la cuenta DHL del cliente." },
-      { key: "al-tayer-5", text: "Reportar a Ventas las medidas del embarque con 24 horas de anticipación." },
-      { key: "al-tayer-6", text: "Elaborar la Factura Manual y el Packing List Manual, incluyendo el desglose de productos por caja." },
-      { key: "al-tayer-7", text: "Confirmar que el envío se realice bajo el Incoterm EXW." }
+      { key: "al-tayer-4", text: "Reportar a Ventas las medidas del embarque con 24 horas de anticipación." },
+      { key: "al-tayer-5", text: "Confirmar con Ventas la cuenta DHL del cliente para ello enviar factura y paquete previo al envio." },
+      { key: "al-tayer-6", text: "Elaborar Factura Manual." },
+      { key: "al-tayer-7", text: "Elaborar Packing List Manual, incluyendo el desglose de productos por caja." },
+      { key: "al-tayer-8", text: "Confirmar que el envío se realice bajo el Incoterm EXW." }
     ]
   },
   {
     client: "Tomorrowland",
     items: [
-      { key: "tomorrowland-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
-      { key: "tomorrowland-2", text: "Realizar el sticker pequeño con la información correspondiente." },
-      { key: "tomorrowland-3", text: "Confirmar con Ventas la cuenta FedEx del cliente." },
-      { key: "tomorrowland-4", text: "Reportar a Ventas las medidas del embarque." }
+      { key: "tomorrowland-1", text: "Enviar numero de cajas 3 dias antes a contabilidad para solicitar certificado de origen de la DIAN." },
+      { key: "tomorrowland-2", text: "Realizar el sticker pequeño con la información correspondiente. Mismo sticker para bolsa y etiqueta" },
+      { key: "tomorrowland-3", text: "Reportar a Ventas las medidas del embarque con dos dias de anticipacion." }
+      { key: "tomorrowland-4", text: "Elaborar Factura Manual." },
+      { key: "tomorrowland-5", text: "Elaborar Packing List Manual, incluyendo el desglose de productos por caja." },
+      { key: "tomorrowland-6", text: "Confirmar con Ventas la cuenta FedEx del cliente para ello enviar factura y paquete previo al envio.." },
+      { key: "tomorrowland-7", text: "Confirmar que el envío se realice bajo el Incoterm EXW." }
     ]
   },
   {
     client: "Tukernuck",
     items: [
-      { key: "tukernuck-1", text: "Realizar el sticker pequeño del cliente." },
-      { key: "tukernuck-2", text: "Reportar a Ventas las medidas del embarque." },
-      { key: "tukernuck-3", text: "Reportar a Ventas las medidas y el número de cajas para gestionar el booking." },
-      { key: "tukernuck-4", text: "Elaborar la Factura en Zoho." },
-      { key: "tukernuck-5", text: "Elaborar el Packing List Manual." }
+      { key: "tukernuck-1", text: "Realizar sticker pequeño y mediano." },
+      { key: "tukernuck-2", text: "Reportar a Ventas las medidas y el número de cajas para gestionar el booking." },
+      { key: "tukernuck-3", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
     ]
   },
   {
     client: "Harrods",
     items: [
       { key: "harrods-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." }
+      { key: "harrods-2", text: "Reportar a Ventas las medidas del embarque con dos dias de anticipacion." }
+      { key: "harrods-3", text: "Realizar el sticker pequeño con la información correspondiente. Mismo sticker para bolsa y etiqueta" },
+      { key: "harrods-4", text: "Elaborar Factura Manual." },
+      { key: "harrods-5", text: "Elaborar Packing List Manual, incluyendo el desglose de productos por caja." },
+      { key: "harrods-6", text: "Realizar e imprimir rotulo de caja." }
+      { key: "harrods-7", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
     ]
   },
   {
     client: "Tavola",
     items: [
-      { key: "tavola-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
+      { key: "tavola-1", text: "Solicitar a ventas factura del pedido" },
       { key: "tavola-2", text: "Realizar el sticker mediano para la bolsa y el sticker pequeño para la etiqueta." },
-      { key: "tavola-3", text: "Confirmar con el cliente la fecha de recolección del pedido." },
-      { key: "tavola-4", text: "Reportar a Ventas las medidas del embarque." }
+      { key: "tavola-3", text: "Reportar a Ventas las medidas del embarque." }
     ]
   },
   {
-    client: "FXWL Limited",
+    client: "Mis Alice",
     items: [
-      { key: "fxwl-limited-1", text: "Reportar a Ventas las medidas del embarque y la fecha estimada para gestionar el booking." },
-      { key: "fxwl-limited-2", text: "Elaborar la Factura Manual." },
-      { key: "fxwl-limited-3", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
+      { key: "Mis Alice-1", text: "Realizar el sticker pequeño con la información suministrada por ventas" },
+      { key: "Mis Alice-2", text: "Reportar a Ventas las medidas del embarque y la fecha estimada para gestionar el booking." },
+      { key: "Mis Alice-3", text: "Programar la entrega para que sea recibida antes de las 12:00 p.m." },
+      { key: "Mis Alice-4", text: "Realizar e imprimir rotulo de caja." }
+      { key: "Mis Alice-5", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
+    ]
+  },
+   {
+    client: "Printems",
+    items: [
+      { key: "printems-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
+      { key: "printems-2", text: "Reportar a Ventas las medidas del embarque y la fecha estimada para gestionar el booking." },
+      { key: "printems-3", text: "Elaborar factura manual" }
+      { key: "printems-4", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
+    ]
+  },
+     {
+    client: "Bongenie",
+    items: [
+      { key: "Bongenie-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
+      { key: "Bongenie-2", text: "Reportar a Ventas las medidas del embarque y la fecha estimada para gestionar el booking." },
+      { key: "Bongenie-3", text: "Elaborar factura manual" }
+      { key: "Bongenie-4", text: "Elaborar Packing List Manual" },
+      { key: "Bongenie-5", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
+    ]
+  },
+    {
+    client: "Arcadia",
+    items: [
+      { key: "Arcadia-1", text: "Enviar numero de cajas 3 dias antes a contabilidad para solicitar certificado de origen de la DIAN." },
+      { key: "Arcadia-2", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
+      { key: "Arcadia-3", text: "Packing List zoho, Se incluye firma en color azul, sello, numero de cajas y pesos en el paquete" }
+      { key: "Arcadia-4", text: "Elaborar factura manual incluyendo numero de cajas y pesos" }
+      { key: "Arcadia-5", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
+    ]
+  },
+  {
+    client: "Jordan Rivers",
+    items: [
+      { key: "Jordan Rivers-1", text: "Enviar numero de cajas 3 dias antes a contabilidad para solicitar certificado de origen de la DIAN." },
+      { key: "Jordan Rivers-2", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
+      { key: "Jordan Rivers-3", text: "Packing List manual" }
+      { key: "Jordan Rivers-4", text: "Elaborar factura manual" }
+      { key: "Jordan Rivers-5", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
     ]
   }
 ];
