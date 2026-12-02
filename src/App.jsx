@@ -182,7 +182,7 @@ const checklistData = [
       { key: "Mis Alice-5", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
     ]
   },
-   {
+  {
     client: "Printems",
     items: [
       { key: "printems-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
@@ -191,7 +191,7 @@ const checklistData = [
       { key: "printems-4", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
     ]
   },
-     {
+  {
     client: "Bongenie",
     items: [
       { key: "Bongenie-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
@@ -201,7 +201,7 @@ const checklistData = [
       { key: "Bongenie-5", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
     ]
   },
-    {
+  {
     client: "Arcadia",
     items: [
       { key: "Arcadia-1", text: "Enviar numero de cajas 3 dias antes a contabilidad para solicitar certificado de origen de la DIAN." },
