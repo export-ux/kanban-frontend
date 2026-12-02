@@ -113,10 +113,9 @@ const checklistData = [
       { key: "williams-sonoma-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
       { key: "williams-sonoma-2", text: "Realizar la Factura Manual en el formato requerido por el cliente, validando si corresponde a una factura de muestras o de pedido." },
       { key: "williams-sonoma-3", text: "Elaborar el Packing List manual." },
-      { key: "williams-sonoma-4", text: "Realizar e imprimir rotulo de caja." }
+      { key: "williams-sonoma-4", text: "Realizar e imprimir rotulo de caja." },
       { key: "williams-sonoma-5", text: "Confirmar que se utilice la cuenta DHL del cliente." },
-      { key: "williams-sonoma-6", text: "Confirmar que el envío se realice bajo el Incoterm EXW." },
-      
+      { key: "williams-sonoma-6", text: "Confirmar que el envío se realice bajo el Incoterm EXW." }
     ]
   },
   {
@@ -137,7 +136,7 @@ const checklistData = [
     items: [
       { key: "tomorrowland-1", text: "Enviar numero de cajas 3 dias antes a contabilidad para solicitar certificado de origen de la DIAN." },
       { key: "tomorrowland-2", text: "Realizar el sticker pequeño con la información correspondiente. Mismo sticker para bolsa y etiqueta" },
-      { key: "tomorrowland-3", text: "Reportar a Ventas las medidas del embarque con dos dias de anticipacion." }
+      { key: "tomorrowland-3", text: "Reportar a Ventas las medidas del embarque con dos dias de anticipacion." },
       { key: "tomorrowland-4", text: "Elaborar Factura Manual." },
       { key: "tomorrowland-5", text: "Elaborar Packing List Manual, incluyendo el desglose de productos por caja." },
       { key: "tomorrowland-6", text: "Confirmar con Ventas la cuenta FedEx del cliente para ello enviar factura y paquete previo al envio.." },
@@ -155,12 +154,12 @@ const checklistData = [
   {
     client: "Harrods",
     items: [
-      { key: "harrods-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." }
-      { key: "harrods-2", text: "Reportar a Ventas las medidas del embarque con dos dias de anticipacion." }
+      { key: "harrods-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
+      { key: "harrods-2", text: "Reportar a Ventas las medidas del embarque con dos dias de anticipacion." },
       { key: "harrods-3", text: "Realizar el sticker pequeño con la información correspondiente. Mismo sticker para bolsa y etiqueta" },
       { key: "harrods-4", text: "Elaborar Factura Manual." },
       { key: "harrods-5", text: "Elaborar Packing List Manual, incluyendo el desglose de productos por caja." },
-      { key: "harrods-6", text: "Realizar e imprimir rotulo de caja." }
+      { key: "harrods-6", text: "Realizar e imprimir rotulo de caja." },
       { key: "harrods-7", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
     ]
   },
@@ -178,7 +177,7 @@ const checklistData = [
       { key: "Mis Alice-1", text: "Realizar el sticker pequeño con la información suministrada por ventas" },
       { key: "Mis Alice-2", text: "Reportar a Ventas las medidas del embarque y la fecha estimada para gestionar el booking." },
       { key: "Mis Alice-3", text: "Programar la entrega para que sea recibida antes de las 12:00 p.m." },
-      { key: "Mis Alice-4", text: "Realizar e imprimir rotulo de caja." }
+      { key: "Mis Alice-4", text: "Realizar e imprimir rotulo de caja." },
       { key: "Mis Alice-5", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
     ]
   },
@@ -187,7 +186,7 @@ const checklistData = [
     items: [
       { key: "printems-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
       { key: "printems-2", text: "Reportar a Ventas las medidas del embarque y la fecha estimada para gestionar el booking." },
-      { key: "printems-3", text: "Elaborar factura manual" }
+      { key: "printems-3", text: "Elaborar factura manual" },
       { key: "printems-4", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
     ]
   },
@@ -196,7 +195,7 @@ const checklistData = [
     items: [
       { key: "Bongenie-1", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
       { key: "Bongenie-2", text: "Reportar a Ventas las medidas del embarque y la fecha estimada para gestionar el booking." },
-      { key: "Bongenie-3", text: "Elaborar factura manual" }
+      { key: "Bongenie-3", text: "Elaborar factura manual" },
       { key: "Bongenie-4", text: "Elaborar Packing List Manual" },
       { key: "Bongenie-5", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
     ]
@@ -206,8 +205,8 @@ const checklistData = [
     items: [
       { key: "Arcadia-1", text: "Enviar numero de cajas 3 dias antes a contabilidad para solicitar certificado de origen de la DIAN." },
       { key: "Arcadia-2", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
-      { key: "Arcadia-3", text: "Packing List zoho, Se incluye firma en color azul, sello, numero de cajas y pesos en el paquete" }
-      { key: "Arcadia-4", text: "Elaborar factura manual incluyendo numero de cajas y pesos" }
+      { key: "Arcadia-3", text: "Packing List zoho, Se incluye firma en color azul, sello, numero de cajas y pesos en el paquete" },
+      { key: "Arcadia-4", text: "Elaborar factura manual incluyendo numero de cajas y pesos" },
       { key: "Arcadia-5", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
     ]
   },
@@ -216,8 +215,8 @@ const checklistData = [
     items: [
       { key: "Jordan Rivers-1", text: "Enviar numero de cajas 3 dias antes a contabilidad para solicitar certificado de origen de la DIAN." },
       { key: "Jordan Rivers-2", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
-      { key: "Jordan Rivers-3", text: "Packing List manual" }
-      { key: "Jordan Rivers-4", text: "Elaborar factura manual" }
+      { key: "Jordan Rivers-3", text: "Packing List manual" },
+      { key: "Jordan Rivers-4", text: "Elaborar factura manual" },
       { key: "Jordan Rivers-5", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
     ]
   }
@@ -510,7 +509,8 @@ export default function App() {
   const handleToggleCheck = async (itemKey, checked) => {
     setChecklistStates(prev => ({ ...prev, [itemKey]: checked }));
     try {
-      await fetch(`${BASE_URL}/checklist/${itemKey}`, {
+      // encodeURIComponent asegura que las keys con espacios (como "Mis Alice-1") viajen bien en la URL
+      await fetch(`${BASE_URL}/checklist/${encodeURIComponent(itemKey)}`, {
         method: 'PUT', headers: fetchHeaders,
         body: JSON.stringify({ checked })
       });
