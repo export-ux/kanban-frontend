@@ -2,34 +2,34 @@ import React, { useState, useEffect } from 'react';
 
 const glassEffect = { backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', border: '1px solid rgba(255, 255, 255, 0.08)' };
 const styles = {
-  container: { display: 'flex', height: '100vh', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)', color: 'white', fontFamily: 'sans-serif' },
-  sidebar: { width: '280px', background: 'rgba(30, 41, 59, 0.4)', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem', ...glassEffect, overflowY: 'auto' },
-  main: { flex: 1, padding: '2rem', display: 'flex', flexDirection: 'column', overflowY: 'hidden' },
-  board: { display: 'flex', gap: '1.5rem', flex: 1, marginTop: '1.5rem', overflowX: 'auto', alignItems: 'stretch' },
+  container: { display: 'flex', height: '100vh', width: '100vw', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)', color: 'white', fontFamily: 'sans-serif', overflow: 'hidden' },
+  sidebar: { width: '280px', background: 'rgba(30, 41, 59, 0.4)', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem', ...glassEffect, overflowY: 'auto', flexShrink: 0 },
+  main: { flex: 1, padding: '1.75rem 2rem', display: 'flex', flexDirection: 'column', overflowY: 'hidden', minWidth: 0 },
+  board: { display: 'flex', gap: '1.5rem', flex: 1, marginTop: '1.25rem', overflowX: 'auto', alignItems: 'stretch' },
   columnBase: { flex: '0 0 320px', background: 'rgba(30, 41, 59, 0.25)', border: '2px solid transparent', borderRadius: '12px', padding: '1rem', display: 'flex', flexDirection: 'column', transition: 'all 0.3s ease', ...glassEffect },
   columnHighlight: { borderColor: '#a855f7', background: 'rgba(168, 85, 247, 0.15)', boxShadow: '0 0 20px rgba(168, 85, 247, 0.2)' },
   columnBody: { flex: 1, overflowY: 'auto', overflowX: 'hidden', minHeight: 0, marginTop: '0.5rem', paddingRight: '4px', paddingBottom: '40px' },
-  cardOuter: { background: 'rgba(51, 65, 85, 0.6)', borderRadius: '8px', cursor: 'grab', overflow: 'hidden', position: 'relative', transition: 'all 0.2s ease', marginBottom: '0.5rem', ...glassEffect },
+  cardOuter: { background: 'rgba(51, 65, 85, 0.6)', borderRadius: '8px', cursor: 'grab', overflow: 'hidden', position: 'relative', transition: 'all 0.2s ease', marginBottom: '0.6rem', ...glassEffect },
+  cardComplete: { border: '1.5px solid #22c55e', boxShadow: '0 0 14px rgba(34, 197, 94, 0.28)', background: 'rgba(20, 83, 45, 0.35)' },
   cardHover: { transform: 'translateY(-4px)', boxShadow: '0 8px 15px rgba(0, 0, 0, 0.5)', borderColor: '#a855f7' },
   cardDragging: { opacity: '0.5', transform: 'rotate(3deg)', boxShadow: '0 10px 20px rgba(168, 85, 247, 0.3)', borderColor: '#a855f7' },
   cardInner: { padding: '0.75rem 1rem 1rem 1rem' },
   dropIndicator: { height: '3px', background: '#a855f7', borderRadius: '2px', marginBottom: '0.5rem', boxShadow: '0 0 8px rgba(168, 85, 247, 0.6)' },
-  input: { padding: '0.5rem', borderRadius: '6px', border: '1px solid #475569', background: 'rgba(15, 23, 42, 0.8)', color: 'white', width: '100%', boxSizing: 'border-box' },
+  input: { padding: '0.5rem', borderRadius: '6px', border: '1px solid #475569', background: 'rgba(15, 23, 42, 0.85)', color: 'white', width: '100%', boxSizing: 'border-box' },
   button: { padding: '0.5rem 1rem', background: '#a855f7', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' },
   btnDanger: { padding: '0.3rem 0.6rem', background: '#ef4444', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem' },
   btnGhost: { padding: '0.3rem 0.6rem', background: '#475569', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem' },
-  modalOverlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 },
-  modalContent: { background: 'rgba(30, 41, 59, 0.95)', padding: '2rem', borderRadius: '12px', width: '500px', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 4px 20px rgba(0,0,0,0.5)', ...glassEffect },
+  modalOverlay: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 },
+  modalContent: { background: 'rgba(30, 41, 59, 0.96)', padding: '2rem', borderRadius: '12px', width: '560px', maxWidth: '92vw', maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 4px 20px rgba(0,0,0,0.5)', ...glassEffect },
   commentBox: { background: 'rgba(15, 23, 42, 0.6)', padding: '0.75rem', borderRadius: '6px', marginTop: '0.5rem', borderLeft: '3px solid #a855f7' },
-  progressContainer: { width: '100%', height: '8px', background: 'rgba(51, 65, 85, 0.6)', borderRadius: '4px', marginTop: '1rem', overflow: 'hidden' },
-  progressFill: { height: '100%', background: 'linear-gradient(90deg, #a855f7, #6366f1)', borderRadius: '4px', transition: 'width 0.5s ease-in-out' },
-  priorityBtn: { padding: '0.4rem 0.8rem', border: '2px solid transparent', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.75rem', background: 'rgba(15, 23, 42, 0.8)', transition: 'all 0.2s' }
+  progressContainer: { width: '100%', height: '8px', background: 'rgba(51, 65, 85, 0.6)', borderRadius: '4px', marginTop: '0.75rem', overflow: 'hidden' },
+  progressFill: { height: '100%', background: 'linear-gradient(90deg, #a855f7, #6366f1)', borderRadius: '4px', transition: 'width 0.5s ease-in-out' }
 };
 
 const priorityConfig = {
-  High: { color: '#ef4444', label: '🔴 Alta', gradient: 'linear-gradient(90deg, #ef4444, #dc2626)' },
-  Medium: { color: '#f59e0b', label: '🟡 Media', gradient: 'linear-gradient(90deg, #f59e0b, #d97706)' },
-  Low: { color: '#22c55e', label: '🟢 Baja', gradient: 'linear-gradient(90deg, #22c55e, #16a34a)' }
+  High: { color: '#ef4444', label: '🔴 Alta (≤ 3 días)', shortLabel: '🔴 Alta', gradient: 'linear-gradient(90deg, #ef4444, #dc2626)' },
+  Medium: { color: '#f59e0b', label: '🟡 Media (4-7 días)', shortLabel: '🟡 Media', gradient: 'linear-gradient(90deg, #f59e0b, #d97706)' },
+  Low: { color: '#22c55e', label: '🟢 Baja (> 7 días)', shortLabel: '🟢 Baja', gradient: 'linear-gradient(90deg, #22c55e, #16a34a)' }
 };
 
 const columns = ['To Do', 'In Progress', 'Review', 'Done'];
@@ -41,13 +41,29 @@ const formatDate = (date) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
+// Cálculo automático de prioridad según fecha de envío
+const getAutoPriority = (dueDateStr) => {
+  if (!dueDateStr) return 'Low';
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const [year, month, day] = dueDateStr.split('-').map(Number);
+  if (!year || !month || !day) return 'Low';
+  const due = new Date(year, month - 1, day);
+  due.setHours(0, 0, 0, 0);
+  const diffDays = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+
+  if (diffDays <= 3) return 'High';
+  if (diffDays <= 7) return 'Medium';
+  return 'Low';
+};
+
 const getWeekDays = () => {
   const days = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
   const today = new Date();
   const currentDay = today.getDay();
   const monday = new Date(today);
   monday.setDate(today.getDate() - (currentDay === 0 ? 6 : currentDay - 1));
-  return Array.from({length: 7}, (_, i) => {
+  return Array.from({ length: 7 }, (_, i) => {
     const dateObj = new Date(monday);
     dateObj.setDate(monday.getDate() + i);
     const dateStr = formatDate(dateObj);
@@ -222,23 +238,70 @@ const checklistData = [
   }
 ];
 
+// Helpers para vincular tarjetas a Clientes Especiales e independizar sus checklists
+const parseTaskClient = (title = '') => {
+  const match = title.match(/^\[(.*?)\]\s*(.*)$/);
+  if (match) {
+    const found = checklistData.find(c => c.client.toLowerCase() === match[1].toLowerCase());
+    if (found) return { client: found.client, cleanTitle: match[2] };
+  }
+  return { client: '', cleanTitle: title };
+};
+
+const buildTaskTitle = (client, cleanTitle) => {
+  const trimmed = cleanTitle.trim();
+  return client ? `[${client}] ${trimmed}` : trimmed;
+};
+
+const makeTaskItemKey = (taskId, itemKey) => `task_${taskId}__${itemKey}`;
+
+const getTaskChecklistStats = (task, checklistStates) => {
+  const { client } = parseTaskClient(task.title);
+  if (!client) return null;
+  const group = checklistData.find(c => c.client === client);
+  if (!group) return null;
+  const total = group.items.length;
+  const checked = group.items.filter(i => checklistStates[makeTaskItemKey(task.id, i.key)]).length;
+  const percent = total === 0 ? 0 : Math.round((checked / total) * 100);
+  return { client, group, total, checked, percent, isComplete: total > 0 && checked === total };
+};
+
 // ============ TASK MODAL ============
-function TaskModal({ task, onClose, onUpdate, onDelete, onRefresh }) {
-  const [editTitle, setEditTitle] = useState(task.title);
+function TaskModal({ task, checklistStates, onToggleCheck, onClose, onUpdate, onDelete, onRefresh, onGoToClientChecklist }) {
+  const parsed = parseTaskClient(task.title);
+  const [editClient, setEditClient] = useState(parsed.client);
+  const [editTitle, setEditTitle] = useState(parsed.cleanTitle);
   const [editDesc, setEditDesc] = useState(task.description || '');
-  const [editPriority, setEditPriority] = useState(task.priority || 'Medium');
+  const [editDate, setEditDate] = useState(task.dueDate || formatDate(new Date()));
   const [commentText, setCommentText] = useState('');
-  const [commentDate, setCommentDate] = useState(new Date().toISOString().split('T')[0]);
+  const [commentDate, setCommentDate] = useState(formatDate(new Date()));
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editCommentText, setEditCommentText] = useState('');
   const [commentError, setCommentError] = useState('');
+  const [showChecklistInModal, setShowChecklistInModal] = useState(false);
+
+  const autoPriority = getAutoPriority(editDate);
+  const prioInfo = priorityConfig[autoPriority];
+  const clientGroup = checklistData.find(c => c.client === editClient);
 
   const handleSaveEdit = async () => {
+    if (!editTitle.trim() || !editDate) return;
+    const fullTitle = buildTaskTitle(editClient, editTitle);
     const res = await fetch(`${BASE_URL}/tasks/${task.id}`, {
-      method: 'PUT', headers: fetchHeaders,
-      body: JSON.stringify({ title: editTitle, description: editDesc, priority: editPriority })
+      method: 'PUT',
+      headers: fetchHeaders,
+      body: JSON.stringify({
+        title: fullTitle,
+        description: editDesc,
+        dueDate: editDate,
+        priority: autoPriority
+      })
     });
-    if (res.ok) { const updated = await res.json(); onUpdate(updated); }
+    if (res.ok) {
+      const updated = await res.json();
+      onUpdate({ ...updated, dueDate: editDate, priority: autoPriority });
+      onClose();
+    }
   };
 
   const handleDelete = async () => {
@@ -278,6 +341,10 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onRefresh }) {
     } catch (err) { setCommentError('Error de conexión al editar avance'); }
   };
 
+  const checkedInModal = clientGroup
+    ? clientGroup.items.filter(i => checklistStates[makeTaskItemKey(task.id, i.key)]).length
+    : 0;
+
   return (
     <div style={styles.modalOverlay} onClick={onClose}>
       <div style={styles.modalContent} onClick={(e) => e.stopPropagation()}>
@@ -285,20 +352,93 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onRefresh }) {
           <h3 style={{margin: 0}}>Editar Tarea</h3>
           <button onClick={onClose} style={{background: 'none', border: 'none', color: 'white', cursor: 'pointer', fontSize: '1.5rem'}}>✖</button>
         </div>
-        <div style={{display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.5rem'}}>
-          <input type="text" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} style={styles.input} />
-          <textarea rows="5" value={editDesc} onChange={(e) => setEditDesc(e.target.value)} placeholder="Añadir descripción..." style={{ ...styles.input, resize: 'vertical', minHeight: '100px' }} />
-          <div style={{display: 'flex', gap: '0.5rem', alignItems: 'center'}}>
-            <span style={{fontSize: '0.8rem', color: '#94a3b8'}}>Prioridad:</span>
-            {Object.entries(priorityConfig).map(([key, val]) => (
-              <button key={key} onClick={() => setEditPriority(key)} style={{...styles.priorityBtn, borderColor: editPriority === key ? val.color : 'transparent', color: val.color}}>{val.label}</button>
-            ))}
+
+        <div style={{display: 'flex', flexDirection: 'column', gap: '0.85rem', marginBottom: '1.25rem'}}>
+          <div style={{display: 'flex', gap: '0.75rem', flexWrap: 'wrap'}}>
+            <div style={{flex: '1 1 200px'}}>
+              <label style={{fontSize: '0.75rem', color: '#94a3b8', display: 'block', marginBottom: '4px'}}>Cliente Especial (Checklist)</label>
+              <select value={editClient} onChange={(e) => setEditClient(e.target.value)} style={styles.input}>
+                <option value="">General (Sin checklist)</option>
+                {checklistData.map(c => <option key={c.client} value={c.client}>{c.client}</option>)}
+              </select>
+            </div>
+            <div style={{flex: '1 1 160px'}}>
+              <label style={{fontSize: '0.75rem', color: '#94a3b8', display: 'block', marginBottom: '4px'}}>Fecha límite *</label>
+              <input type="date" required value={editDate} onChange={(e) => setEditDate(e.target.value)} style={styles.input} />
+            </div>
           </div>
-          <div style={{display: 'flex', gap: '1rem'}}>
-            <button onClick={handleSaveEdit} style={styles.button}>💾 Guardar</button>
-            <button onClick={handleDelete} style={styles.btnDanger}>🗑 Eliminar</button>
+
+          <div>
+            <label style={{fontSize: '0.75rem', color: '#94a3b8', display: 'block', marginBottom: '4px'}}>Título / Pedido</label>
+            <input type="text" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} style={styles.input} />
+          </div>
+
+          <textarea rows="4" value={editDesc} onChange={(e) => setEditDesc(e.target.value)} placeholder="Añadir descripción..." style={{ ...styles.input, resize: 'vertical', minHeight: '80px' }} />
+
+          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(15, 23, 42, 0.5)', padding: '0.5rem 0.75rem', borderRadius: '6px'}}>
+            <span style={{fontSize: '0.8rem', color: '#94a3b8'}}>Prioridad automática por fecha:</span>
+            <span style={{fontSize: '0.85rem', fontWeight: 'bold', color: prioInfo.color}}>{prioInfo.label}</span>
+          </div>
+
+          <div style={{display: 'flex', gap: '0.75rem', flexWrap: 'wrap'}}>
+            <button onClick={handleSaveEdit} style={styles.button}>💾 Guardar Cambios</button>
+            {editClient && (
+              <button
+                type="button"
+                onClick={() => onGoToClientChecklist(editClient)}
+                style={{...styles.btnGhost, background: 'rgba(168, 85, 247, 0.25)', border: '1px solid #a855f7', padding: '0.5rem 0.85rem', fontSize: '0.8rem'}}
+              >
+                📋 Ir a pestaña de {editClient}
+              </button>
+            )}
+            <button onClick={handleDelete} style={{...styles.btnDanger, marginLeft: 'auto', padding: '0.5rem 0.85rem'}}>🗑 Eliminar</button>
           </div>
         </div>
+
+        {/* Checklist rápido dentro de la tarjeta */}
+        {clientGroup && (
+          <>
+            <hr style={{borderColor: '#475569', margin: '1rem 0'}}/>
+            <div style={{marginBottom: '1rem'}}>
+              <div
+                onClick={() => setShowChecklistInModal(!showChecklistInModal)}
+                style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', background: 'rgba(15, 23, 42, 0.6)', padding: '0.6rem 0.85rem', borderRadius: '6px', border: checkedInModal === clientGroup.items.length ? '1px solid #22c55e' : '1px solid rgba(255,255,255,0.08)'}}
+              >
+                <span style={{fontWeight: 'bold', fontSize: '0.9rem', color: checkedInModal === clientGroup.items.length ? '#22c55e' : '#e2e8f0'}}>
+                  {showChecklistInModal ? '▼' : '▶'} Checklist independiente – {editClient} ({checkedInModal}/{clientGroup.items.length})
+                </span>
+                <span style={{fontSize: '0.75rem', color: '#a855f7'}}>{showChecklistInModal ? 'Ocultar' : 'Desplegar'}</span>
+              </div>
+              {showChecklistInModal && (
+                <div style={{padding: '0.6rem 0.5rem 0.2rem 0.5rem', maxHeight: '220px', overflowY: 'auto'}}>
+                  {clientGroup.items.map(item => {
+                    const scopedKey = makeTaskItemKey(task.id, item.key);
+                    const isChecked = checklistStates[scopedKey] || false;
+                    return (
+                      <div
+                        key={scopedKey}
+                        onClick={() => onToggleCheck(scopedKey, !isChecked)}
+                        style={{display: 'flex', alignItems: 'flex-start', gap: '0.5rem', padding: '0.4rem 0', cursor: 'pointer', opacity: isChecked ? 0.55 : 1}}
+                      >
+                        <div style={{
+                          width: '17px', height: '17px', borderRadius: '4px', border: isChecked ? 'none' : '2px solid #6366f1',
+                          background: isChecked ? '#22c55e' : 'transparent', flexShrink: 0, marginTop: '2px',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.65rem', color: 'white', fontWeight: 'bold'
+                        }}>
+                          {isChecked ? '✓' : ''}
+                        </div>
+                        <span style={{fontSize: '0.82rem', color: isChecked ? '#64748b' : '#e2e8f0', textDecoration: isChecked ? 'line-through' : 'none'}}>
+                          {item.text}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+
         <hr style={{borderColor: '#475569', margin: '1rem 0'}}/>
         <h4>📜 Historial de Avances</h4>
         {commentError && (
@@ -339,30 +479,78 @@ function TaskModal({ task, onClose, onUpdate, onDelete, onRefresh }) {
 }
 
 // ============ TASK CARD ============
-function TaskCard({ task, onDragStart, onDragEnd, onOpenModal, isDraggingGlobal, onDragOverItem, isDragOverItem }) {
+function TaskCard({ task, checklistStates, onDragStart, onDragEnd, onOpenModal, isDraggingGlobal, onDragOverItem, isDragOverItem }) {
   const [isHovering, setIsHovering] = useState(false);
+
+  const autoPrio = getAutoPriority(task.dueDate);
+  const prioGradient = priorityConfig[autoPrio].gradient;
+  const prioColor = priorityConfig[autoPrio].color;
+
+  const { client, cleanTitle } = parseTaskClient(task.title);
+  const checkStats = getTaskChecklistStats(task, checklistStates);
+  const isChecklistDone = checkStats?.isComplete || false;
+
   let currentOuterStyle = styles.cardOuter;
+  if (isChecklistDone) currentOuterStyle = { ...currentOuterStyle, ...styles.cardComplete };
   if (isDraggingGlobal) currentOuterStyle = { ...currentOuterStyle, ...styles.cardDragging };
   else if (isHovering) currentOuterStyle = { ...currentOuterStyle, ...styles.cardHover };
-  const prioGradient = priorityConfig[task.priority]?.gradient || priorityConfig.Medium.gradient;
-  const prioColor = priorityConfig[task.priority]?.color || '#64748b';
+
   return (
     <div onDragOver={(e) => { e.preventDefault(); onDragOverItem(task.id); }}>
       {isDragOverItem && <div style={styles.dropIndicator}></div>}
-      <div style={currentOuterStyle} draggable onDragStart={(e) => onDragStart(e, task.id)} onDragEnd={onDragEnd} onMouseEnter={() => setIsHovering(true)} onMouseLeave={() => setIsHovering(false)}>
-        <div style={{ height: '6px', background: prioGradient }}></div>
+      <div
+        style={currentOuterStyle}
+        draggable
+        onDragStart={(e) => onDragStart(e, task.id)}
+        onDragEnd={onDragEnd}
+        onMouseEnter={() => setIsHovering(true)}
+        onMouseLeave={() => setIsHovering(false)}
+      >
+        <div style={{ height: '6px', background: isChecklistDone ? 'linear-gradient(90deg, #22c55e, #10b981)' : prioGradient }}></div>
         <div style={styles.cardInner}>
+          {/* Etiquetas superiores: Cliente y Estado de Checklist */}
+          {(client || isChecklistDone) && (
+            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px', marginBottom: '0.4rem', flexWrap: 'wrap'}}>
+              {client && (
+                <span style={{fontSize: '0.68rem', background: 'rgba(168, 85, 247, 0.25)', border: '1px solid rgba(168, 85, 247, 0.5)', color: '#e9d5ff', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold'}}>
+                  🏷️ {client}
+                </span>
+              )}
+              {isChecklistDone ? (
+                <span style={{fontSize: '0.68rem', background: 'rgba(34, 197, 94, 0.25)', border: '1px solid #22c55e', color: '#86efac', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold'}}>
+                  ✅ Despacho Listo
+                </span>
+              ) : checkStats ? (
+                <span style={{fontSize: '0.68rem', color: '#cbd5e1', background: 'rgba(15, 23, 42, 0.5)', padding: '2px 6px', borderRadius: '4px'}}>
+                  📋 {checkStats.checked}/{checkStats.total}
+                </span>
+              ) : null}
+            </div>
+          )}
+
           <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start'}}>
             <div style={{display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1}}>
-              <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: prioColor, boxShadow: `0 0 6px ${prioColor}` }}></div>
-              <strong style={{flex: 1, fontSize: '0.95rem'}}>{task.title}</strong>
+              <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: prioColor, boxShadow: `0 0 6px ${prioColor}`, flexShrink: 0 }}></div>
+              <strong style={{flex: 1, fontSize: '0.95rem'}}>{cleanTitle}</strong>
             </div>
             <button onClick={() => onOpenModal(task)} style={styles.btnGhost}>✏️</button>
           </div>
-          {task.description && <p style={{fontSize: '0.8rem', color: '#94a3b8', margin: '0.5rem 0 0 0', wordBreak: 'break-word', paddingLeft: '18px'}}>{task.description}</p>}
-          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem', paddingLeft: '18px'}}>
-            {task.dueDate && <div style={{ fontSize: '0.8rem', color: '#f43f5e' }}>📅 {task.dueDate}</div>}
-            {(task.comments && task.comments.length > 0) && <div style={{ fontSize: '0.8rem', color: '#a855f7' }}>💬 {task.comments.length}</div>}
+
+          {task.description && (
+            <p style={{fontSize: '0.8rem', color: '#94a3b8', margin: '0.5rem 0 0 0', wordBreak: 'break-word', paddingLeft: '16px'}}>
+              {task.description}
+            </p>
+          )}
+
+          <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.6rem', paddingLeft: '16px', gap: '0.4rem', flexWrap: 'wrap'}}>
+            {task.dueDate && (
+              <div style={{ fontSize: '0.78rem', color: prioColor, fontWeight: 'bold' }}>
+                📅 {task.dueDate} ({priorityConfig[autoPrio].shortLabel})
+              </div>
+            )}
+            {(task.comments && task.comments.length > 0) && (
+              <div style={{ fontSize: '0.78rem', color: '#a855f7' }}>💬 {task.comments.length}</div>
+            )}
           </div>
         </div>
       </div>
@@ -371,100 +559,135 @@ function TaskCard({ task, onDragStart, onDragEnd, onOpenModal, isDraggingGlobal,
 }
 
 // ============ COLUMN ============
-function Column({ status, tasks, onDrop, onDragOver, onDragStart, onDragEnd, onOpenModal, draggedTaskId, isDragOver, dragOverItemId, onDragOverItem }) {
+function Column({ status, tasks, checklistStates, onDrop, onDragOver, onDragStart, onDragEnd, onOpenModal, draggedTaskId, isDragOver, dragOverItemId, onDragOverItem }) {
   const columnStyle = isDragOver ? { ...styles.columnBase, ...styles.columnHighlight } : styles.columnBase;
   return (
     <div style={columnStyle} onDragOver={(e) => onDragOver(e, status)} onDrop={(e) => onDrop(e, status)}>
       <h3 style={{borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem', margin: 0}}>{status} ({tasks.length})</h3>
       <div style={styles.columnBody} onDragOver={(e) => { if (e.target === e.currentTarget) { onDragOverItem(null); } }}>
         {tasks.map(task => (
-          <TaskCard key={task.id} task={task} onDragStart={onDragStart} onDragEnd={onDragEnd} onOpenModal={onOpenModal} isDraggingGlobal={draggedTaskId === task.id} onDragOverItem={onDragOverItem} isDragOverItem={dragOverItemId === task.id} />
+          <TaskCard
+            key={task.id}
+            task={task}
+            checklistStates={checklistStates}
+            onDragStart={onDragStart}
+            onDragEnd={onDragEnd}
+            onOpenModal={onOpenModal}
+            isDraggingGlobal={draggedTaskId === task.id}
+            onDragOverItem={onDragOverItem}
+            isDragOverItem={dragOverItemId === task.id}
+          />
         ))}
       </div>
     </div>
   );
 }
 
-// ============ CHECKLIST VIEW ============
-function ChecklistView({ checklistStates, onToggleCheck }) {
-  const [expandedClients, setExpandedClients] = useState({});
-  const toggleExpand = (client) => setExpandedClients(prev => ({ ...prev, [client]: !prev[client] }));
-
-  const totalItems = checklistData.reduce((sum, c) => sum + c.items.length, 0);
-  const totalChecked = checklistData.reduce((sum, c) => sum + c.items.filter(i => checklistStates[i.key]).length, 0);
-  const totalPercent = totalItems === 0 ? 0 : Math.round((totalChecked / totalItems) * 100);
+// ============ CHECKLIST VIEW (1 CLIENTE A LA DERECHA, INDEPENDIENTE POR TARJETA) ============
+function ChecklistView({ selectedClient, tasks, checklistStates, onToggleCheck, onOpenTaskModal }) {
+  const clientGroup = checklistData.find(c => c.client === selectedClient) || checklistData[0];
+  const clientTasks = tasks.filter(t => parseTaskClient(t.title).client === clientGroup.client);
 
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflowY: 'auto', paddingRight: '8px' }}>
-      <div style={{marginBottom: '1.5rem'}}>
-        <h2 style={{margin: 0, fontSize: '1.4rem'}}>📋 Checklist de Condiciones de Despacho</h2>
-        <p style={{margin: '0.5rem 0 0 0', color: '#a855f7', fontSize: '1rem', fontWeight: 'bold'}}>CLIENTES ESPECIALES – CORO CORA</p>
+      <div style={{marginBottom: '1.25rem'}}>
+        <h2 style={{margin: 0, fontSize: '1.45rem'}}>📋 Condiciones de Despacho – {clientGroup.client}</h2>
+        <p style={{margin: '0.4rem 0 0 0', color: '#a855f7', fontSize: '0.9rem', fontWeight: 'bold'}}>
+          {clientTasks.length > 0
+            ? `${clientTasks.length} tarjeta(s) vinculada(s) en el Kanban (cada pedido tiene su propio checklist independiente)`
+            : 'Sin tarjetas activas en el Kanban para este cliente — Mostrando plantilla de condiciones'}
+        </p>
       </div>
 
-      <div style={{marginBottom: '1.5rem', background: 'rgba(30, 41, 59, 0.4)', padding: '1rem', borderRadius: '8px', ...glassEffect}}>
-        <div style={{display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#94a3b8', marginBottom: '0.25rem'}}>
-          <span>Progreso General</span>
-          <span>{totalChecked} / {totalItems} ({totalPercent}%)</span>
+      {clientTasks.length === 0 ? (
+        <div style={{background: 'rgba(30, 41, 59, 0.4)', borderRadius: '10px', padding: '1.25rem', ...glassEffect}}>
+          <div style={{marginBottom: '0.75rem', fontSize: '0.85rem', color: '#94a3b8'}}>
+            💡 Crea una tarjeta en la pestaña <strong>Kanban</strong> seleccionando el cliente <strong>{clientGroup.client}</strong> para llevar el control independiente de ese embarque.
+          </div>
+          {clientGroup.items.map((item, idx) => (
+            <div key={item.key} style={{display: 'flex', alignItems: 'flex-start', gap: '0.6rem', padding: '0.5rem 0', borderBottom: idx < clientGroup.items.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none'}}>
+              <span style={{color: '#a855f7', fontWeight: 'bold', fontSize: '0.85rem'}}>{idx + 1}.</span>
+              <span style={{fontSize: '0.88rem', color: '#e2e8f0', lineHeight: '1.4'}}>{item.text}</span>
+            </div>
+          ))}
         </div>
-        <div style={styles.progressContainer}>
-          <div style={{...styles.progressFill, width: `${totalPercent}%`}}></div>
-        </div>
-      </div>
+      ) : (
+        <div style={{display: 'flex', flexDirection: 'column', gap: '1.25rem'}}>
+          {clientTasks.map(task => {
+            const { cleanTitle } = parseTaskClient(task.title);
+            const stats = getTaskChecklistStats(task, checklistStates);
+            const autoPrio = getAutoPriority(task.dueDate);
 
-      <div style={{display: 'flex', flexDirection: 'column', gap: '0.75rem'}}>
-        {checklistData.map(clientGroup => {
-          const isExpanded = expandedClients[clientGroup.client] !== false;
-          const checkedCount = clientGroup.items.filter(i => checklistStates[i.key]).length;
-          const clientPercent = clientGroup.items.length === 0 ? 0 : Math.round((checkedCount / clientGroup.items.length) * 100);
-          const isComplete = checkedCount === clientGroup.items.length;
-
-          return (
-            <div key={clientGroup.client} style={{background: 'rgba(30, 41, 59, 0.4)', borderRadius: '8px', overflow: 'hidden', ...glassEffect}}>
+            return (
               <div
-                onClick={() => toggleExpand(clientGroup.client)}
-                style={{padding: '0.75rem 1rem', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: isComplete ? 'rgba(34, 197, 94, 0.1)' : 'transparent', borderBottom: isExpanded ? '1px solid rgba(255,255,255,0.05)' : 'none'}}
+                key={task.id}
+                style={{
+                  background: 'rgba(30, 41, 59, 0.45)',
+                  borderRadius: '10px',
+                  overflow: 'hidden',
+                  ...glassEffect,
+                  border: stats.isComplete ? '1.5px solid #22c55e' : '1px solid rgba(255, 255, 255, 0.1)'
+                }}
               >
-                <div style={{display: 'flex', alignItems: 'center', gap: '0.5rem'}}>
-                  <span style={{fontSize: '0.7rem', color: '#94a3b8'}}>{isExpanded ? '▼' : '▶'}</span>
-                  <span style={{fontWeight: 'bold', fontSize: '0.95rem', color: isComplete ? '#22c55e' : '#e2e8f0'}}>{clientGroup.client}</span>
-                  {isComplete && <span style={{fontSize: '0.7rem', color: '#22c55e'}}>✅</span>}
-                </div>
-                <div style={{display: 'flex', alignItems: 'center', gap: '0.75rem'}}>
-                  <span style={{fontSize: '0.75rem', color: '#94a3b8'}}>{checkedCount}/{clientGroup.items.length}</span>
-                  <div style={{width: '60px', height: '5px', background: 'rgba(51, 65, 85, 0.6)', borderRadius: '3px', overflow: 'hidden'}}>
-                    <div style={{height: '100%', width: `${clientPercent}%`, background: isComplete ? '#22c55e' : 'linear-gradient(90deg, #a855f7, #6366f1)', borderRadius: '3px', transition: 'width 0.3s'}}></div>
+                {/* Cabecera de la tarjeta vinculada */}
+                <div style={{padding: '1rem 1.25rem', background: stats.isComplete ? 'rgba(34, 197, 94, 0.15)' : 'rgba(15, 23, 42, 0.5)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', borderBottom: '1px solid rgba(255,255,255,0.06)'}}>
+                  <div>
+                    <div style={{display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap'}}>
+                      <span style={{fontWeight: 'bold', fontSize: '1.05rem', color: stats.isComplete ? '#4ade80' : 'white'}}>
+                        {stats.isComplete ? '✅ ' : '📦 '}{cleanTitle}
+                      </span>
+                      <span style={{fontSize: '0.72rem', padding: '2px 8px', borderRadius: '12px', background: 'rgba(168, 85, 247, 0.25)', color: '#e9d5ff'}}>
+                        Columna: {task.status}
+                      </span>
+                      {task.dueDate && (
+                        <span style={{fontSize: '0.75rem', color: priorityConfig[autoPrio].color, fontWeight: 'bold'}}>
+                          📅 {task.dueDate} ({priorityConfig[autoPrio].shortLabel})
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div style={{display: 'flex', alignItems: 'center', gap: '0.75rem'}}>
+                    <span style={{fontSize: '0.82rem', color: stats.isComplete ? '#4ade80' : '#cbd5e1', fontWeight: 'bold'}}>
+                      {stats.checked} / {stats.total} ({stats.percent}%)
+                    </span>
+                    <div style={{width: '90px', height: '7px', background: 'rgba(51, 65, 85, 0.7)', borderRadius: '4px', overflow: 'hidden'}}>
+                      <div style={{height: '100%', width: `${stats.percent}%`, background: stats.isComplete ? '#22c55e' : 'linear-gradient(90deg, #a855f7, #6366f1)', transition: 'width 0.3s'}}></div>
+                    </div>
+                    <button onClick={() => onOpenTaskModal(task)} style={styles.btnGhost}>✏️ Ver Tarea</button>
                   </div>
                 </div>
-              </div>
-              {isExpanded && (
-                <div style={{padding: '0.5rem 1rem 0.75rem 1rem'}}>
+
+                {/* Ítems del checklist exclusivos de esta tarjeta */}
+                <div style={{padding: '0.75rem 1.25rem 1rem 1.25rem'}}>
                   {clientGroup.items.map((item, idx) => {
-                    const isChecked = checklistStates[item.key] || false;
+                    const scopedKey = makeTaskItemKey(task.id, item.key);
+                    const isChecked = checklistStates[scopedKey] || false;
                     return (
                       <div
-                        key={item.key}
-                        onClick={() => onToggleCheck(item.key, !isChecked)}
-                        style={{display: 'flex', alignItems: 'flex-start', gap: '0.5rem', padding: '0.4rem 0', cursor: 'pointer', opacity: isChecked ? 0.55 : 1, borderBottom: idx < clientGroup.items.length - 1 ? '1px solid rgba(255,255,255,0.03)' : 'none'}}
+                        key={scopedKey}
+                        onClick={() => onToggleCheck(scopedKey, !isChecked)}
+                        style={{display: 'flex', alignItems: 'flex-start', gap: '0.65rem', padding: '0.5rem 0', cursor: 'pointer', opacity: isChecked ? 0.55 : 1, borderBottom: idx < clientGroup.items.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none'}}
                       >
                         <div style={{
                           width: '18px', height: '18px', borderRadius: '4px', border: isChecked ? 'none' : '2px solid #6366f1',
-                          background: isChecked ? '#22c55e' : 'transparent', flexShrink: 0, marginTop: '1px',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.65rem', color: 'white', fontWeight: 'bold', transition: 'all 0.2s'
+                          background: isChecked ? '#22c55e' : 'transparent', flexShrink: 0, marginTop: '2px',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.68rem', color: 'white', fontWeight: 'bold', transition: 'all 0.2s'
                         }}>
                           {isChecked ? '✓' : ''}
                         </div>
-                        <span style={{fontSize: '0.85rem', color: isChecked ? '#64748b' : '#e2e8f0', textDecoration: isChecked ? 'line-through' : 'none', lineHeight: '1.4', transition: 'all 0.2s'}}>
+                        <span style={{fontSize: '0.88rem', color: isChecked ? '#64748b' : '#e2e8f0', textDecoration: isChecked ? 'line-through' : 'none', lineHeight: '1.45', transition: 'all 0.2s'}}>
                           {item.text}
                         </span>
                       </div>
                     );
                   })}
                 </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -476,14 +699,17 @@ export default function App() {
   const [dragOverStatus, setDragOverStatus] = useState(null);
   const [filterDate, setFilterDate] = useState(null);
   const [dragOverItemId, setDragOverItemId] = useState(null);
+
+  const [newTaskClient, setNewTaskClient] = useState('');
   const [newTaskTitle, setNewTaskTitle] = useState('');
-  const [newTaskDate, setNewTaskDate] = useState('');
-  const [newTaskPriority, setNewTaskPriority] = useState('Medium');
+  const [newTaskDate, setNewTaskDate] = useState(formatDate(new Date()));
+
   const [selectedTaskId, setSelectedTaskId] = useState(null);
   const selectedTask = selectedTaskId ? tasks.find(t => t.id === selectedTaskId) || null : null;
   const weekDays = getWeekDays();
 
   const [activeView, setActiveView] = useState('kanban');
+  const [selectedClient, setSelectedClient] = useState(checklistData[0].client);
   const [checklistStates, setChecklistStates] = useState({});
 
   const fetchTasks = () => {
@@ -506,30 +732,36 @@ export default function App() {
 
   useEffect(() => { fetchTasks(); fetchChecklist(); }, []);
 
-  const handleToggleCheck = async (itemKey, checked) => {
-    setChecklistStates(prev => ({ ...prev, [itemKey]: checked }));
+  const handleToggleCheck = async (scopedItemKey, checked) => {
+    setChecklistStates(prev => ({ ...prev, [scopedItemKey]: checked }));
     try {
-      // encodeURIComponent asegura que las keys con espacios (como "Mis Alice-1") viajen bien en la URL
-      await fetch(`${BASE_URL}/checklist/${encodeURIComponent(itemKey)}`, {
+      await fetch(`${BASE_URL}/checklist/${encodeURIComponent(scopedItemKey)}`, {
         method: 'PUT', headers: fetchHeaders,
         body: JSON.stringify({ checked })
       });
     } catch (err) {
-      setChecklistStates(prev => ({ ...prev, [itemKey]: !checked }));
+      setChecklistStates(prev => ({ ...prev, [scopedItemKey]: !checked }));
       console.error('Error toggling checklist:', err);
     }
   };
 
   const handleCreateTask = async (e) => {
     e.preventDefault();
-    if (!newTaskTitle.trim()) return;
-    const res = await fetch(`${BASE_URL}/tasks`, { method: 'POST', headers: fetchHeaders, body: JSON.stringify({ title: newTaskTitle, dueDate: newTaskDate, priority: newTaskPriority }) });
+    if (!newTaskTitle.trim() || !newTaskDate) return;
+    const autoPriority = getAutoPriority(newTaskDate);
+    const fullTitle = buildTaskTitle(newTaskClient, newTaskTitle);
+
+    const res = await fetch(`${BASE_URL}/tasks`, {
+      method: 'POST',
+      headers: fetchHeaders,
+      body: JSON.stringify({ title: fullTitle, dueDate: newTaskDate, priority: autoPriority })
+    });
     if (res.ok) {
       const newTask = await res.json();
       setTasks(prev => [...prev, newTask]);
       setNewTaskTitle('');
-      setNewTaskDate('');
-      setNewTaskPriority('Medium');
+      setNewTaskClient('');
+      setNewTaskDate(formatDate(new Date()));
     }
   };
 
@@ -570,15 +802,28 @@ export default function App() {
   const doneFiltered = filteredTasks.filter(t => t.status === 'Done').length;
   const progressPercent = totalFiltered === 0 ? 0 : Math.round((doneFiltered / totalFiltered) * 100);
 
+  const newTaskPreviewPrio = getAutoPriority(newTaskDate);
+
   return (
     <>
-      <style>{`::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); border-radius: 4px; } ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 4px; } ::-webkit-scrollbar-thumb:hover { background: #a855f7; }`}</style>
+      {/* Eliminación del borde blanco del navegador y personalización de barras de desplazamiento */}
+      <style>{`
+        html, body, #root { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f172a; }
+        * { box-sizing: border-box; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a855f7; }
+      `}</style>
+
       <div style={styles.container}>
         <div style={styles.sidebar}>
-          <h2 style={{ color: '#a855f7', margin: 0 }}>PMS Pro 🚀</h2>
-          <p style={{fontSize: '0.9rem', color: '#94a3b8', marginTop: '0.5rem'}}>Gestión Agile</p>
+          <div>
+            <h2 style={{ color: '#a855f7', margin: 0 }}>PMS Pro 🚀</h2>
+            <p style={{fontSize: '0.85rem', color: '#94a3b8', margin: '0.25rem 0 0 0'}}>Gestión Agile – Coro Cora</p>
+          </div>
 
-          <div style={{display: 'flex', gap: '0.25rem', marginTop: '0.5rem'}}>
+          <div style={{display: 'flex', gap: '0.25rem'}}>
             <button
               onClick={() => setActiveView('kanban')}
               style={{flex: 1, padding: '0.5rem', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.75rem', transition: 'all 0.2s', background: activeView === 'kanban' ? '#a855f7' : 'rgba(51, 65, 85, 0.5)', color: activeView === 'kanban' ? 'white' : '#94a3b8'}}
@@ -614,31 +859,54 @@ export default function App() {
           )}
 
           {activeView === 'checklist' && (
-            <div style={{marginTop: '0.5rem'}}>
+            <div style={{display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '0.25rem'}}>
+              <div style={{fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.25rem', fontWeight: 'bold'}}>Selecciona un cliente:</div>
               {checklistData.map(cg => {
-                const checked = cg.items.filter(i => checklistStates[i.key]).length;
-                const pct = cg.items.length === 0 ? 0 : Math.round((checked / cg.items.length) * 100);
-                const isComplete = checked === cg.items.length;
+                const isSelected = selectedClient === cg.client;
+                const clientTasks = tasks.filter(t => parseTaskClient(t.title).client === cg.client);
+                const completedOrders = clientTasks.filter(t => getTaskChecklistStats(t, checklistStates)?.isComplete).length;
+                const allActiveDone = clientTasks.length > 0 && completedOrders === clientTasks.length;
+
                 return (
-                  <div key={cg.client} style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.3rem 0', fontSize: '0.75rem'}}>
-                    <span style={{color: isComplete ? '#22c55e' : '#94a3b8', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1}}>{isComplete ? '✅' : '⬜'} {cg.client}</span>
-                    <span style={{color: isComplete ? '#22c55e' : '#64748b', flexShrink: 0, marginLeft: '4px'}}>{pct}%</span>
+                  <div
+                    key={cg.client}
+                    onClick={() => setSelectedClient(cg.client)}
+                    style={{
+                      display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                      padding: '0.45rem 0.6rem', borderRadius: '6px', fontSize: '0.8rem', cursor: 'pointer',
+                      background: isSelected ? 'rgba(168, 85, 247, 0.3)' : 'transparent',
+                      border: isSelected ? '1px solid #a855f7' : '1px solid transparent',
+                      transition: 'all 0.15s'
+                    }}
+                  >
+                    <span style={{color: isSelected ? 'white' : (allActiveDone ? '#4ade80' : '#cbd5e1'), fontWeight: isSelected ? 'bold' : 'normal', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1}}>
+                      {allActiveDone ? '✅ ' : '👤 '}{cg.client}
+                    </span>
+                    {clientTasks.length > 0 && (
+                      <span style={{
+                        fontSize: '0.68rem', padding: '1px 6px', borderRadius: '10px', marginLeft: '4px', fontWeight: 'bold',
+                        background: allActiveDone ? 'rgba(34, 197, 94, 0.25)' : 'rgba(99, 102, 241, 0.25)',
+                        color: allActiveDone ? '#4ade80' : '#a5b4fc'
+                      }}>
+                        {completedOrders}/{clientTasks.length}
+                      </span>
+                    )}
                   </div>
                 );
               })}
             </div>
           )}
 
-          <div style={{marginTop: 'auto', fontSize: '0.8rem', color: '#64748b', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1rem'}}>
+          <div style={{marginTop: 'auto', fontSize: '0.78rem', color: '#64748b', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '0.85rem'}}>
             {activeView === 'kanban' ? (
               <>
-                <p>Mostrando: {totalFiltered} tareas</p>
-                <p>Completadas: {doneFiltered}</p>
+                <p style={{margin: '0.2rem 0'}}>Mostrando: {totalFiltered} tareas</p>
+                <p style={{margin: '0.2rem 0'}}>Completadas: {doneFiltered}</p>
               </>
             ) : (
               <>
-                <p>Clientes: {checklistData.length}</p>
-                <p>Ítems: {checklistData.reduce((s, c) => s + c.items.length, 0)}</p>
+                <p style={{margin: '0.2rem 0'}}>Clientes especiales: {checklistData.length}</p>
+                <p style={{margin: '0.2rem 0'}}>Pedidos vinculados: {tasks.filter(t => parseTaskClient(t.title).client).length}</p>
               </>
             )}
           </div>
@@ -647,9 +915,9 @@ export default function App() {
         <div style={styles.main}>
           {activeView === 'kanban' ? (
             <>
-              <h2 style={{marginTop: 0, marginBottom: '1rem'}}>Tablero de Tareas</h2>
+              <h2 style={{marginTop: 0, marginBottom: '0.75rem'}}>Tablero de Tareas</h2>
               <div style={{marginBottom: '1rem'}}>
-                <div style={{display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.25rem'}}>
+                <div style={{display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.2rem'}}>
                   <span>Progreso {filterDate ? '(Filtrado)' : 'General'}</span>
                   <span>{progressPercent}%</span>
                 </div>
@@ -657,28 +925,89 @@ export default function App() {
                   <div style={{...styles.progressFill, width: `${progressPercent}%`}}></div>
                 </div>
               </div>
-              <form onSubmit={handleCreateTask} style={{ background: 'rgba(30, 41, 59, 0.4)', padding: '1rem', borderRadius: '8px', display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap', ...glassEffect }}>
-                <input type="text" placeholder="¿Qué necesitas hacer?" value={newTaskTitle} onChange={(e) => setNewTaskTitle(e.target.value)} style={{ ...styles.input, flex: 1, minWidth: '150px' }} />
-                <input type="date" value={newTaskDate} onChange={(e) => setNewTaskDate(e.target.value)} style={{ ...styles.input, flex: '0 0 160px' }} />
-                <div style={{display: 'flex', gap: '0.25rem'}}>
-                  {Object.entries(priorityConfig).map(([key, val]) => (
-                    <button type="button" key={key} onClick={() => setNewTaskPriority(key)} style={{...styles.priorityBtn, borderColor: newTaskPriority === key ? val.color : 'transparent', color: val.color}}>{val.label}</button>
-                  ))}
+
+              {/* Formulario de creación con Cliente Especial y Prioridad Automática */}
+              <form onSubmit={handleCreateTask} style={{ background: 'rgba(30, 41, 59, 0.4)', padding: '0.85rem 1rem', borderRadius: '8px', display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap', ...glassEffect }}>
+                <select
+                  value={newTaskClient}
+                  onChange={(e) => setNewTaskClient(e.target.value)}
+                  style={{ ...styles.input, flex: '0 0 185px' }}
+                >
+                  <option value="">🏷️ Cliente (Opcional)</option>
+                  {checklistData.map(c => <option key={c.client} value={c.client}>{c.client}</option>)}
+                </select>
+
+                <input
+                  type="text"
+                  required
+                  placeholder="Pedido o tarea (ej. SO26696)..."
+                  value={newTaskTitle}
+                  onChange={(e) => setNewTaskTitle(e.target.value)}
+                  style={{ ...styles.input, flex: 1, minWidth: '170px' }}
+                />
+
+                <input
+                  type="date"
+                  required
+                  value={newTaskDate}
+                  onChange={(e) => setNewTaskDate(e.target.value)}
+                  style={{ ...styles.input, flex: '0 0 150px' }}
+                />
+
+                <div style={{fontSize: '0.78rem', fontWeight: 'bold', color: priorityConfig[newTaskPreviewPrio].color, background: 'rgba(15, 23, 42, 0.7)', padding: '0.45rem 0.7rem', borderRadius: '6px', border: `1px solid ${priorityConfig[newTaskPreviewPrio].color}`}}>
+                  {priorityConfig[newTaskPreviewPrio].label}
                 </div>
+
                 <button type="submit" style={styles.button}>+ Agregar</button>
               </form>
+
               <div style={styles.board}>
                 {columns.map(status => (
-                  <Column key={status} status={status} tasks={filteredTasks.filter(t => t.status === status)} onDrop={handleDrop} onDragOver={handleDragOver} onDragStart={handleDragStart} onDragEnd={handleDragEnd} onOpenModal={(task) => setSelectedTaskId(task.id)} draggedTaskId={draggedTaskId} isDragOver={dragOverStatus === status} dragOverItemId={dragOverItemId} onDragOverItem={(id) => setDragOverItemId(id)} />
+                  <Column
+                    key={status}
+                    status={status}
+                    tasks={filteredTasks.filter(t => t.status === status)}
+                    checklistStates={checklistStates}
+                    onDrop={handleDrop}
+                    onDragOver={handleDragOver}
+                    onDragStart={handleDragStart}
+                    onDragEnd={handleDragEnd}
+                    onOpenModal={(task) => setSelectedTaskId(task.id)}
+                    draggedTaskId={draggedTaskId}
+                    isDragOver={dragOverStatus === status}
+                    dragOverItemId={dragOverItemId}
+                    onDragOverItem={(id) => setDragOverItemId(id)}
+                  />
                 ))}
               </div>
             </>
           ) : (
-            <ChecklistView checklistStates={checklistStates} onToggleCheck={handleToggleCheck} />
+            <ChecklistView
+              selectedClient={selectedClient}
+              tasks={tasks}
+              checklistStates={checklistStates}
+              onToggleCheck={handleToggleCheck}
+              onOpenTaskModal={(task) => setSelectedTaskId(task.id)}
+            />
           )}
         </div>
 
-        {selectedTask && <TaskModal task={selectedTask} onClose={() => setSelectedTaskId(null)} onUpdate={handleUpdateTask} onDelete={handleDeleteTask} onRefresh={fetchTasks} />}
+        {selectedTask && (
+          <TaskModal
+            task={selectedTask}
+            checklistStates={checklistStates}
+            onToggleCheck={handleToggleCheck}
+            onClose={() => setSelectedTaskId(null)}
+            onUpdate={handleUpdateTask}
+            onDelete={handleDeleteTask}
+            onRefresh={fetchTasks}
+            onGoToClientChecklist={(clientName) => {
+              setSelectedTaskId(null);
+              setSelectedClient(clientName);
+              setActiveView('checklist');
+            }}
+          />
+        )}
       </div>
     </>
   );
