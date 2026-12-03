@@ -231,9 +231,10 @@ const checklistData = [
     items: [
       { key: "Jordan Rivers-1", text: "Enviar numero de cajas 3 dias antes a contabilidad para solicitar certificado de origen de la DIAN." },
       { key: "Jordan Rivers-2", text: "Solicitar a Contabilidad el consecutivo SLT, indicando que se requiere Factura de Exportación." },
-      { key: "Jordan Rivers-3", text: "Packing List manual" },
-      { key: "Jordan Rivers-4", text: "Elaborar factura manual" },
-      { key: "Jordan Rivers-5", text: "Confirmar que el envío se realice bajo el Incoterm DAP." }
+      { key: "Jordan Rivers-3", text: "Reportar a Ventas las medidas del embarque y la fecha estimada para gestionar el booking." },
+      { key: "Jordan Rivers-4", text: "Packing List manual firmado con tinta azul y sello" },
+      { key: "Jordan Rivers-5", text: "Elaborar factura manual firmado con tinta azul y sello" },
+      { key: "Jordan Rivers-6", text: "Confirmar que el envío se realice bajo el Incoterm DAP o EXW en caso de que recojan." }
     ]
   }
 ];
