@@ -255,7 +255,10 @@ const buildTaskTitle = (client, cleanTitle) => {
 
 const makeTaskItemKey = (taskId, itemKey) => `task_${taskId}__${itemKey}`;
 
+const isChecklistActiveForTask = (task) => task.status !== 'Review' && task.status !== 'Done';
+
 const getTaskChecklistStats = (task, checklistStates) => {
+  if (!isChecklistActiveForTask(task)) return null;
   const { client } = parseTaskClient(task.title);
   if (!client) return null;
   const group = checklistData.find(c => c.client === client);
@@ -282,11 +285,13 @@ function TaskModal({ task, checklistStates, onToggleCheck, onClose, onUpdate, on
 
   const autoPriority = getAutoPriority(editDate);
   const prioInfo = priorityConfig[autoPriority];
-  const clientGroup = checklistData.find(c => c.client === editClient);
+  const canHaveChecklist = isChecklistActiveForTask(task);
+  const clientGroup = canHaveChecklist ? checklistData.find(c => c.client === editClient) : null;
 
   const handleSaveEdit = async () => {
     if (!editTitle.trim() || !editDate) return;
-    const fullTitle = buildTaskTitle(editClient, editTitle);
+    const effectiveClient = canHaveChecklist ? editClient : '';
+    const fullTitle = buildTaskTitle(effectiveClient, editTitle);
     const res = await fetch(`${BASE_URL}/tasks/${task.id}`, {
       method: 'PUT',
       headers: fetchHeaders,
@@ -299,7 +304,7 @@ function TaskModal({ task, checklistStates, onToggleCheck, onClose, onUpdate, on
     });
     if (res.ok) {
       const updated = await res.json();
-      onUpdate({ ...updated, dueDate: editDate, priority: autoPriority });
+      onUpdate({ ...updated, title: fullTitle, dueDate: editDate, priority: autoPriority });
       onClose();
     }
   };
@@ -355,13 +360,15 @@ function TaskModal({ task, checklistStates, onToggleCheck, onClose, onUpdate, on
 
         <div style={{display: 'flex', flexDirection: 'column', gap: '0.85rem', marginBottom: '1.25rem'}}>
           <div style={{display: 'flex', gap: '0.75rem', flexWrap: 'wrap'}}>
-            <div style={{flex: '1 1 200px'}}>
-              <label style={{fontSize: '0.75rem', color: '#94a3b8', display: 'block', marginBottom: '4px'}}>Cliente Especial (Checklist)</label>
-              <select value={editClient} onChange={(e) => setEditClient(e.target.value)} style={styles.input}>
-                <option value="">General (Sin checklist)</option>
-                {checklistData.map(c => <option key={c.client} value={c.client}>{c.client}</option>)}
-              </select>
-            </div>
+            {canHaveChecklist && (
+              <div style={{flex: '1 1 200px'}}>
+                <label style={{fontSize: '0.75rem', color: '#94a3b8', display: 'block', marginBottom: '4px'}}>Cliente Especial (Checklist)</label>
+                <select value={editClient} onChange={(e) => setEditClient(e.target.value)} style={styles.input}>
+                  <option value="">General (Sin checklist)</option>
+                  {checklistData.map(c => <option key={c.client} value={c.client}>{c.client}</option>)}
+                </select>
+              </div>
+            )}
             <div style={{flex: '1 1 160px'}}>
               <label style={{fontSize: '0.75rem', color: '#94a3b8', display: 'block', marginBottom: '4px'}}>Fecha límite *</label>
               <input type="date" required value={editDate} onChange={(e) => setEditDate(e.target.value)} style={styles.input} />
@@ -382,7 +389,7 @@ function TaskModal({ task, checklistStates, onToggleCheck, onClose, onUpdate, on
 
           <div style={{display: 'flex', gap: '0.75rem', flexWrap: 'wrap'}}>
             <button onClick={handleSaveEdit} style={styles.button}>💾 Guardar Cambios</button>
-            {editClient && (
+            {canHaveChecklist && editClient && (
               <button
                 type="button"
                 onClick={() => onGoToClientChecklist(editClient)}
@@ -395,7 +402,7 @@ function TaskModal({ task, checklistStates, onToggleCheck, onClose, onUpdate, on
           </div>
         </div>
 
-        {/* Checklist rápido dentro de la tarjeta */}
+        {/* Checklist rápido dentro de la tarjeta (solo si no ha pasado a Review/Done) */}
         {clientGroup && (
           <>
             <hr style={{borderColor: '#475569', margin: '1rem 0'}}/>
@@ -488,6 +495,7 @@ function TaskCard({ task, checklistStates, onDragStart, onDragEnd, onOpenModal, 
 
   const { client, cleanTitle } = parseTaskClient(task.title);
   const checkStats = getTaskChecklistStats(task, checklistStates);
+  const showClientBadge = Boolean(client && isChecklistActiveForTask(task));
   const isChecklistDone = checkStats?.isComplete || false;
 
   let currentOuterStyle = styles.cardOuter;
@@ -509,9 +517,9 @@ function TaskCard({ task, checklistStates, onDragStart, onDragEnd, onOpenModal, 
         <div style={{ height: '6px', background: isChecklistDone ? 'linear-gradient(90deg, #22c55e, #10b981)' : prioGradient }}></div>
         <div style={styles.cardInner}>
           {/* Etiquetas superiores: Cliente y Estado de Checklist */}
-          {(client || isChecklistDone) && (
+          {(showClientBadge || isChecklistDone) && (
             <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px', marginBottom: '0.4rem', flexWrap: 'wrap'}}>
-              {client && (
+              {showClientBadge && (
                 <span style={{fontSize: '0.68rem', background: 'rgba(168, 85, 247, 0.25)', border: '1px solid rgba(168, 85, 247, 0.5)', color: '#e9d5ff', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold'}}>
                   🏷️ {client}
                 </span>
@@ -586,7 +594,9 @@ function Column({ status, tasks, checklistStates, onDrop, onDragOver, onDragStar
 // ============ CHECKLIST VIEW (1 CLIENTE A LA DERECHA, INDEPENDIENTE POR TARJETA) ============
 function ChecklistView({ selectedClient, tasks, checklistStates, onToggleCheck, onOpenTaskModal }) {
   const clientGroup = checklistData.find(c => c.client === selectedClient) || checklistData[0];
-  const clientTasks = tasks.filter(t => parseTaskClient(t.title).client === clientGroup.client);
+  const clientTasks = tasks.filter(
+    t => isChecklistActiveForTask(t) && parseTaskClient(t.title).client === clientGroup.client
+  );
 
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflowY: 'auto', paddingRight: '8px' }}>
@@ -594,8 +604,8 @@ function ChecklistView({ selectedClient, tasks, checklistStates, onToggleCheck, 
         <h2 style={{margin: 0, fontSize: '1.45rem'}}>📋 Condiciones de Despacho – {clientGroup.client}</h2>
         <p style={{margin: '0.4rem 0 0 0', color: '#a855f7', fontSize: '0.9rem', fontWeight: 'bold'}}>
           {clientTasks.length > 0
-            ? `${clientTasks.length} tarjeta(s) vinculada(s) en el Kanban (cada pedido tiene su propio checklist independiente)`
-            : 'Sin tarjetas activas en el Kanban para este cliente — Mostrando plantilla de condiciones'}
+            ? `${clientTasks.length} tarjeta(s) activa(s) en preparación (al pasar a Review se elimina su checklist)`
+            : 'Sin tarjetas activas en preparación para este cliente — Mostrando plantilla de condiciones'}
         </p>
       </div>
 
@@ -712,11 +722,14 @@ export default function App() {
   const [selectedClient, setSelectedClient] = useState(checklistData[0].client);
   const [checklistStates, setChecklistStates] = useState({});
 
-  const fetchTasks = () => {
+  const fetchTasks = (retry = 1) => {
     fetch(`${BASE_URL}/tasks`, { headers: fetchHeaders })
       .then(res => res.json())
       .then(data => { if (Array.isArray(data)) setTasks(data); })
-      .catch(err => console.error('Error fetching tasks:', err));
+      .catch(err => {
+        console.error('Error fetching tasks:', err);
+        if (retry <= 3) setTimeout(() => fetchTasks(retry + 1), 4000);
+      });
   };
 
   const fetchChecklist = () => {
@@ -743,6 +756,32 @@ export default function App() {
       setChecklistStates(prev => ({ ...prev, [scopedItemKey]: !checked }));
       console.error('Error toggling checklist:', err);
     }
+  };
+
+  // Limpia las casillas marcadas en base de datos y estado local para una tarjeta específica
+  const clearChecklistForTask = async (taskId, clientName) => {
+    const group = checklistData.find(c => c.client === clientName);
+    if (!group) return;
+
+    const keysToClear = group.items
+      .map(i => makeTaskItemKey(taskId, i.key))
+      .filter(k => checklistStates[k]);
+
+    setChecklistStates(prev => {
+      const next = { ...prev };
+      group.items.forEach(i => { delete next[makeTaskItemKey(taskId, i.key)]; });
+      return next;
+    });
+
+    await Promise.all(
+      keysToClear.map(k =>
+        fetch(`${BASE_URL}/checklist/${encodeURIComponent(k)}`, {
+          method: 'PUT',
+          headers: fetchHeaders,
+          body: JSON.stringify({ checked: false })
+        }).catch(err => console.error('Error clearing checklist item:', err))
+      )
+    );
   };
 
   const handleCreateTask = async (e) => {
@@ -775,6 +814,11 @@ export default function App() {
     let updatedTasks = [...tasks];
     const draggedTask = updatedTasks.find(t => t.id === draggedTaskId);
     if (!draggedTask) return;
+
+    const { client: previousClient, cleanTitle } = parseTaskClient(draggedTask.title);
+    const shouldRemoveChecklist = targetStatus === 'Review' && Boolean(previousClient);
+    const updatedTitle = shouldRemoveChecklist ? cleanTitle : draggedTask.title;
+
     updatedTasks = updatedTasks.filter(t => t.id !== draggedTaskId);
     const columnTasks = updatedTasks.filter(t => t.status === targetStatus);
     const otherTasks = updatedTasks.filter(t => t.status !== targetStatus);
@@ -783,19 +827,44 @@ export default function App() {
       const hoverIndex = columnTasks.findIndex(t => t.id === dragOverItemId);
       if (hoverIndex !== -1) insertIndex = hoverIndex;
     }
-    const newDraggedTask = { ...draggedTask, status: targetStatus };
+
+    const newDraggedTask = { ...draggedTask, status: targetStatus, title: updatedTitle };
     columnTasks.splice(insertIndex, 0, newDraggedTask);
     const reorderPayload = columnTasks.map((t, index) => ({ id: t.id, status: targetStatus, order: index }));
     const finalTasks = [...otherTasks, ...columnTasks.map((t, i) => ({ ...t, order: i }))];
     setTasks(finalTasks);
     handleDragEnd();
+
+    // Si pasó a "Review", se elimina su checklist asociado y se desvincula el cliente del título
+    if (shouldRemoveChecklist) {
+      clearChecklistForTask(draggedTask.id, previousClient);
+      fetch(`${BASE_URL}/tasks/${draggedTask.id}`, {
+        method: 'PUT',
+        headers: fetchHeaders,
+        body: JSON.stringify({
+          title: cleanTitle,
+          description: draggedTask.description || '',
+          dueDate: draggedTask.dueDate,
+          priority: getAutoPriority(draggedTask.dueDate)
+        })
+      }).catch(err => console.error('Error unlinking checklist on Review:', err));
+    }
+
     try {
       await fetch(`${BASE_URL}/tasks/reorder`, { method: 'PUT', headers: fetchHeaders, body: JSON.stringify({ tasks: reorderPayload }) });
     } catch (err) { fetchTasks(); }
   };
 
   const handleUpdateTask = (updatedTask) => setTasks(prev => prev.map(t => t.id === updatedTask.id ? { ...t, ...updatedTask, comments: t.comments } : t));
-  const handleDeleteTask = (taskId) => setTasks(prev => prev.filter(t => t.id !== taskId));
+
+  const handleDeleteTask = (taskId) => {
+    const taskToDelete = tasks.find(t => t.id === taskId);
+    if (taskToDelete) {
+      const { client } = parseTaskClient(taskToDelete.title);
+      if (client) clearChecklistForTask(taskId, client);
+    }
+    setTasks(prev => prev.filter(t => t.id !== taskId));
+  };
 
   const filteredTasks = filterDate ? tasks.filter(t => t.dueDate === filterDate) : tasks;
   const totalFiltered = filteredTasks.length;
@@ -806,7 +875,6 @@ export default function App() {
 
   return (
     <>
-      {/* Eliminación del borde blanco del navegador y personalización de barras de desplazamiento */}
       <style>{`
         html, body, #root { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f172a; }
         * { box-sizing: border-box; }
@@ -863,7 +931,9 @@ export default function App() {
               <div style={{fontSize: '0.75rem', color: '#94a3b8', marginBottom: '0.25rem', fontWeight: 'bold'}}>Selecciona un cliente:</div>
               {checklistData.map(cg => {
                 const isSelected = selectedClient === cg.client;
-                const clientTasks = tasks.filter(t => parseTaskClient(t.title).client === cg.client);
+                const clientTasks = tasks.filter(
+                  t => isChecklistActiveForTask(t) && parseTaskClient(t.title).client === cg.client
+                );
                 const completedOrders = clientTasks.filter(t => getTaskChecklistStats(t, checklistStates)?.isComplete).length;
                 const allActiveDone = clientTasks.length > 0 && completedOrders === clientTasks.length;
 
@@ -906,7 +976,9 @@ export default function App() {
             ) : (
               <>
                 <p style={{margin: '0.2rem 0'}}>Clientes especiales: {checklistData.length}</p>
-                <p style={{margin: '0.2rem 0'}}>Pedidos vinculados: {tasks.filter(t => parseTaskClient(t.title).client).length}</p>
+                <p style={{margin: '0.2rem 0'}}>
+                  Pedidos activos: {tasks.filter(t => isChecklistActiveForTask(t) && parseTaskClient(t.title).client).length}
+                </p>
               </>
             )}
           </div>
@@ -926,7 +998,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Formulario de creación con Cliente Especial y Prioridad Automática */}
               <form onSubmit={handleCreateTask} style={{ background: 'rgba(30, 41, 59, 0.4)', padding: '0.85rem 1rem', borderRadius: '8px', display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap', ...glassEffect }}>
                 <select
                   value={newTaskClient}
@@ -966,7 +1037,11 @@ export default function App() {
                   <Column
                     key={status}
                     status={status}
-                    tasks={filteredTasks.filter(t => t.status === status)}
+                    tasks={filteredTasks.filter(t =>
+                      status === 'To Do'
+                        ? (t.status === 'To Do' || !columns.includes(t.status))
+                        : t.status === status
+                    )}
                     checklistStates={checklistStates}
                     onDrop={handleDrop}
                     onDragOver={handleDragOver}
